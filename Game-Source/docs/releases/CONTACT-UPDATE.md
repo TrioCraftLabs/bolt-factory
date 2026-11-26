@@ -1,0 +1,21 @@
+# Bolt Factory v1.2 — Precision Contact Update
+
+## Scope and changes
+The 12 approved orders, their rules and geometry, scoring, toolbox colors, boosters, local save keys, original logo, Workshop machines, and original music are retained. Two additional original contact orders are introduced: Twin press assembly (4 plates, 12 screws) and Compound drive (6 plates, 18 screws). Total: 14 orders, 80 plates, 240 screws. No ads, IAP, Android wrapping or external dependencies have been added.
+
+- `src/game/contact.js`: concave-polygon overlap tests with edge clearance, coplanar plate contact, and deterministic constrained gravity settling. When multiple plates share a physical layer, each one-pin plate sweeps from its previous pose toward its gravity minimum, stopping at the frame, fixed post, or neighboring plate. It can move farther after its neighbor is released. Up to three sequential settling passes run per action; the renderer replays motions in that same order. Distinct depth layers can overlap in projection without a physical contact. The original 12 orders retain the previous physics path.
+- `src/game/model.js`: contact-state poses drive actual bolt accessibility, and hint search keys include those poses. Save/undo replay reconstructs positions from the move sequence. Completed toolbox events include original color and slot, including auto-routed waiting-tray completions. Scores and economic rules are unchanged.
+- `src/game/shapes.js`: new double-notched clevis and ribbed coupling profiles, with a continuous center web supporting the original fastener clearance.
+- `src/render/bench.js`: layered metal highlights, engraved screw recesses, a denser brushed-metal finish, sequential collision motion, and seven brief contact sparks. Audio adds a short contact sound; vibration respects the player setting.
+- `src/render/shipments.js`: original-color full-toolbox shipping effects, with three visible bolts, a departing crate, and small brass particles. Bounded to two cards and twelve particles; multiple completions in a slot are summarized. Reduced-motion and background cleanup are supported.
+
+## Physics boundaries
+This is a constrained 2.5D simulation. The new two orders have sampled-angle same-plane polygon contact, not a full impulse-based rigid-body engine. The moving plate stops without transferring a force that pushes a second plate. The solver is deterministic and checks clearances at sampled positions, not continuous-time contacts. The old orders use separate depth planes. Fully released plates still move into a separate front collection chute with the existing gravity/rail simulation; there are no free-body-to-free-body impacts or full physical screw threads. The original threaded extraction is a projected visual animation, not a friction simulation. No claims of photorealism or measured 60 FPS on low-end Android are made.
+
+## Validation
+`npm test`: 24 passing tests (18 existing plus six new tests). All 14 witness paths and solver paths win without boosters. Checks include same-plane non-overlap along tested paths, fixed pivot, contact stop and subsequent swing, concave geometry, supported fastening points, deterministic replay/undo, and actual shipment events. The original pack still totals 70 plates / 210 bolts.
+
+The standalone HTML was exercised in headless Chromium using an in-memory test harness and simulated localStorage. Actual music playback, touch extraction, completion of all 14 orders (keyboard controls and reduced motion for the long run), contact at approximately 24.7 degrees and subsequent swing to 90 degrees, saved-run continuation, 390x844 touch shipment animation and cleanup, and widths at 320x568, 390x844, 768x1024 and 932x430 passed without uncaught browser errors. The suite does not exhaustively test every possible move sequence or physical Android hardware. No APK or native release has been produced.
+
+## How to play and build
+Run `npm start` and open `http://127.0.0.1:8765`, or open the delivered standalone HTML in Chrome. Run `npm test` and `npm run preview` to rebuild the preview. Existing player progress is retained on the same browser origin; a different HTML filename can have a separate storage origin. No installation is required for the standalone version.

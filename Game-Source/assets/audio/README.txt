@@ -1,0 +1,1 @@
+Precision Works — original instrumental loop, composed and synthesized for Bolt Factory v1.1. No third-party recordings, samples or music loops. OGG and MP3 contain the same composition. Use and distribute with the game project. Source generation script: scripts/generate-music.py.

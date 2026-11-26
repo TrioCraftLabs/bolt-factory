@@ -1,0 +1,63 @@
+# Optional drop-in workflow. Copy into .github/workflows/ of the game repository.
+name: Bolt Factory unsigned release AAB
+on:
+  workflow_dispatch:
+    inputs:
+      release_reviewed:
+        description: Confirm device testing, privacy and audience review are complete
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: inputs.release_reviewed
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Block test or invalid ad configuration
+        run: node --input-type=module -e "import {AD_CONFIG,validConfig} from './src/platform/ad-config.js'; if(!['off','live'].includes(AD_CONFIG.mode)||!validConfig(AD_CONFIG)) process.exit(1)"
+      - name: Block known development privacy notice
+        run: |
+          if grep -Eiq 'development build|development privacy notice|\[PUBLISHER' privacy.html src/ui/controller.js; then
+            echo 'Complete the actual privacy policy and in-app notice first.' >&2
+            exit 1
+          fi
+      - run: npm install
+      - run: npm test
+      - run: npm run android:init
+      - run: npm run android:sync
+      - name: Build unsigned release
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:bundleRelease --no-daemon
+      - name: Verify unsigned bundle exists
+        run: |
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$AAB"
+          unzip -t "$AAB"
+          if unzip -Z1 "$AAB" | grep -Ei '^META-INF/[^/]+\.(SF|RSA|DSA|EC)$'; then
+            echo 'Unexpected signature; inspect the release configuration.' >&2
+            exit 1
+          fi
+          sha256sum "$AAB" > app-release.aab.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bolt-factory-unsigned-release-aab
+          path: |
+            android/app/build/outputs/bundle/release/app-release.aab
+            app-release.aab.sha256
+            package-lock.json
+          if-no-files-found: error

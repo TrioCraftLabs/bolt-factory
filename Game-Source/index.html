@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1c232c">
+  <title>Bolt Factory — Screw Puzzle</title>
+  <link rel="icon" href="assets/images/launcher-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <main class="app" id="app">
+    <section id="splash" class="screen splash active" aria-label="Loading">
+      <div class="intro-label">PRECISION WORKS / SYSTEM START</div>
+      <div class="logo-slot intro-mark"></div>
+      <h2>Bolt Factory</h2>
+      <p class="small intro-status">Inspecting the workbench…</p>
+      <div class="loading"></div>
+      <button id="skipIntro" class="intro-skip">Skip intro</button>
+    </section>
+
+    <section id="menu" class="screen" aria-label="Main menu">
+      <header class="top">
+        <span class="brand">BF / PRECISION WORKS</span>
+        <div class="top-actions">
+          <button id="profileBtn" aria-label="Profile">Profile</button>
+          <button class="icon" id="settingsBtn" aria-label="Settings">⚙</button>
+        </div>
+      </header>
+      <div class="hero">
+        <div class="eyebrow">Unscrew · Sort · Rebuild</div>
+        <h1>BOLT <span>FACTORY</span></h1>
+        <p>Free the plates, sort the bolts, and build your own machines.</p>
+        <div class="logo-slot"></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <small>Best level score</small>
+          <strong id="menuBest">0</strong>
+        </div>
+        <div class="stat">
+          <small>Parts recovered</small>
+          <strong id="menuParts">0</strong>
+        </div>
+      </div>
+      <div class="menu-buttons">
+        <button class="primary" id="playBtn">Play</button>
+        <div class="duo">
+          <button id="levelsBtn">Levels</button>
+          <button id="workshopBtn">Workshop</button>
+        </div>
+        <div class="duo">
+          <button id="dailyBtn">Daily order</button>
+          <button id="achievementsBtn">Achievements</button>
+        </div>
+        <div class="duo">
+          <button id="weeklyBtn">Weekly order</button>
+          <button id="editorBtn">Level editor</button>
+        </div>
+        <div class="duo">
+          <button id="showcaseBtn">Showcase orders</button>
+          <button id="finishesBtn">Workbench finishes</button>
+        </div>
+        <label class="difficulty-field">
+          Campaign difficulty
+          <select id="difficultySelect">
+            <option value="standard">Standard · tools available</option>
+            <option value="expert">Expert · no tools</option>
+          </select>
+        </label>
+        <button class="ghost" id="helpBtn">How to play</button>
+      </div>
+      <div class="menu-progress">
+        <div class="section-line">
+          <span class="small" id="menuAwards"></span>
+        </div>
+        <div class="section-line">
+          <h3>Factory progress</h3>
+          <span class="small" id="menuClears"></span>
+        </div>
+        <div class="order-dots" id="menuOrders"></div>
+        <p class="small" id="menuNextMachine"></p>
+      </div>
+      <div class="footer">OFFLINE EDITION  /  ORIGINAL INDUSTRIAL ART</div>
+    </section>
+
+    <section id="profile" class="screen" aria-label="Player profile">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">PERSONNEL / PROFILE</span>
+        <span class="pill">GUEST</span>
+      </header>
+      <div class="guest-card">
+        <div class="guest-mark" aria-hidden="true">
+          <svg viewBox="0 0 72 72">
+            <path d="M36 3 65 20v32L36 69 7 52V20Z" fill="#202a34" stroke="#d6ac62" stroke-width="2"/>
+            <circle cx="36" cy="26" r="11" fill="#e2c18b"/>
+            <path d="M15 52q2-18 21-18t21 18v5H15Z" fill="#a2b2be" stroke="#111a23" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="eyebrow">LOCAL OPERATOR</div>
+        <h2 id="guestName">Guest</h2>
+        <p class="small">Created automatically · No sign-in required</p>
+        <div class="guest-id">
+          <span class="small">Player ID</span>
+          <code id="guestId"></code>
+        </div>
+      </div>
+      <div class="guest-stats">
+        <div class="stat">
+          <small>Campaign cleared</small>
+          <strong id="guestClears">0</strong>
+        </div>
+        <div class="stat">
+          <small>Best score</small>
+          <strong id="guestBest">0</strong>
+        </div>
+        <div class="stat">
+          <small>Parts recovered</small>
+          <strong id="guestParts">0</strong>
+        </div>
+        <div class="stat">
+          <small>Efficiency stars</small>
+          <strong id="guestStars">0</strong>
+        </div>
+        <div class="stat">
+          <small>Machines assembled</small>
+          <strong id="guestMachines">0</strong>
+        </div>
+        <div class="stat">
+          <small>Expert orders</small>
+          <strong id="guestExpert">0</strong>
+        </div>
+      </div>
+      <div class="guest-save">
+        <h3>Automatic saving</h3>
+        <p class="small" id="guestSaveStatus" role="status"></p>
+        <p class="small">Your player ID is a local profile label, not a recovery code. A new phone can recover progress only if Android system backup or device transfer restores the saved data.</p>
+      </div>
+      <button class="primary" data-home>Back to factory</button>
+    </section>
+
+    <section id="levels" class="screen" aria-label="Level select">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">SELECT LEVEL</span>
+        <span id="levelProgress" class="pill"></span>
+      </header>
+      <h2>Factory orders</h2>
+      <p class="small">Complete an order to unlock the next.</p>
+      <div class="chapter-nav" id="chapterNav"></div>
+      <div id="chapterCard" class="chapter-card"></div>
+      <div class="level-grid" id="levelGrid"></div>
+    </section>
+
+    <section id="workshop" class="screen" aria-label="Workshop">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">WORKSHOP</span>
+        <span class="pill" id="partsPill"></span>
+      </header>
+      <h2>Build your machines</h2>
+      <p class="small">Every first-time level clear recovers its plates as permanent parts. Machines assemble automatically when you collect enough.</p>
+      <div id="machineList" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section id="daily" class="screen" aria-label="Daily factory order">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">DAILY DISPATCH</span>
+        <span class="pill" id="dailyDate"></span>
+      </header>
+      <div class="challenge-card">
+        <div class="eyebrow">A new order every local day</div>
+        <h2 id="dailyName">Daily order</h2>
+        <p class="small" id="dailyDetails"></p>
+        <div class="award-stars" id="dailyStars"></div>
+        <p class="small" id="dailyReward"></p>
+        <button class="primary" id="dailyPlay">Start daily order</button>
+      </div>
+      <p class="small">Earn one permanent dispatch stamp per date. A perfect clear earns a gold seal. Daily orders never alter your campaign unlocks or parts.</p>
+    </section>
+
+    <section id="weekly" class="screen" aria-label="Weekly factory order">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">WEEKLY DISPATCH</span>
+        <span class="pill" id="weeklyDate"></span>
+      </header>
+      <div class="challenge-card">
+        <div class="eyebrow">New order every Monday</div>
+        <h2 id="weeklyName"></h2>
+        <p class="small" id="weeklyDetails"></p>
+        <div class="award-stars" id="weeklyStars"></div>
+        <p id="weeklyReward" class="small"></p>
+        <button class="primary" id="weeklyPlay">Start weekly order</button>
+      </div>
+      <p class="small">Earn one weekly certificate per week. Replays improve your score and rating without duplicating certificates. No campaign parts or unlocks.</p>
+    </section>
+
+    <section id="achievements" class="screen" aria-label="Achievements">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">QUALITY CERTIFICATES</span>
+      </header>
+      <h2>Factory achievements</h2>
+      <div class="stats">
+        <div class="stat">
+          <small>Gold seals</small>
+          <strong id="sealCount">0</strong>
+        </div>
+        <div class="stat">
+          <small>Daily stamps</small>
+          <strong id="stampCount">0</strong>
+        </div>
+        <div class="stat">
+          <small>Weekly certificates</small>
+          <strong id="weeklyCount">0</strong>
+        </div>
+        <div class="stat">
+          <small>Expert clears</small>
+          <strong id="expertCount">0</strong>
+        </div>
+      </div>
+      <p class="small">A gold seal is awarded once per perfect campaign level or daily date. Replay to improve your rating, not duplicate rewards.</p>
+      <div id="achievementList"></div>
+    </section>
+
+    <section id="editor" class="screen" aria-label="Mechanical level editor">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">DESIGN BENCH</span>
+        <span id="editorCount" class="pill"></span>
+      </header>
+      <h2>Build a work order</h2>
+      <p class="small">Drag a plate to position it, or edit its values below. Plates stack from bottom to top. The toolbox sequence is independent of plate selection.</p>
+      <div class="editor-bench">
+        <svg id="editorBoard" viewBox="0 0 360 332" aria-label="Visual plate layout"></svg>
+      </div>
+      <div class="editor-fields">
+        <label>Selected layer<select id="editorPlate"></select></label>
+        <label>Profile<select id="editorShape"></select></label>
+        <label>X<input id="editorX" type="number" min="8" max="352" step="1"></label>
+        <label>Y<input id="editorY" type="number" min="8" max="324" step="1"></label>
+        <label>Length<input id="editorWidth" type="number" min="108" max="300" step="1"></label>
+        <label>Width<input id="editorHeight" type="number" min="48" max="180" step="1"></label>
+        <label>Angle<input id="editorAngle" type="number" min="-180" max="180" step="1"></label>
+        <label>Toolbox at this sequence position<select id="editorColor"></select></label>
+        <label>
+          Target storage pressure
+          <select id="editorPressure">
+            <option>0</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+          </select>
+        </label>
+        <label class="editor-check"><input type="checkbox" id="editorChain"> Sequential retaining locks</label>
+      </div>
+      <div class="duo">
+        <button id="editorAdd">Add plate</button>
+        <button id="editorRemove">Remove plate</button>
+      </div>
+      <p id="editorStatus" class="small" role="status">Validate your layout before testing.</p>
+      <div class="duo">
+        <button id="editorValidate">Validate</button>
+        <button class="primary" id="editorPlay">Test play</button>
+      </div>
+      <div class="duo">
+        <button id="editorSave">Save draft</button>
+        <button id="editorReset">Reset draft</button>
+      </div>
+      <p class="small">Custom test orders do not award campaign parts, ratings or daily stamps. One local draft; up to 10 plates.</p>
+    </section>
+
+    <section id="showcase" class="screen" aria-label="Showcase orders">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">PRECISION SHOWCASE</span>
+      </header>
+      <h2>Handcrafted machinery</h2>
+      <p class="small">Four individually designed service puzzles. Earn separate star ratings without changing campaign progress.</p>
+      <div id="showcaseList"></div>
+    </section>
+
+    <section id="finishes" class="screen" aria-label="Workbench finishes">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home">‹</button>
+        <span class="brand">FINISH LIBRARY</span>
+      </header>
+      <h2>Make the bench yours</h2>
+      <p class="small">Unlock cosmetic finishes by completing campaign orders. They never change puzzle rules.</p>
+      <div id="finishList"></div>
+    </section>
+
+    <section id="game" class="screen" aria-label="Gameplay">
+      <header class="top game-top">
+        <span class="brand">BOLT FACTORY</span>
+        <span class="pill" id="bestPill">BEST 0</span>
+        <button class="icon" id="pauseBtn" aria-label="Pause">Ⅱ</button>
+      </header>
+      <div class="hud">
+        <div class="stat">
+          <small>Score</small>
+          <strong id="score">0</strong>
+        </div>
+        <div class="stat">
+          <small>Bolts left</small>
+          <strong id="boltsLeft">0</strong>
+        </div>
+        <div class="stat">
+          <small>Boxes filled</small>
+          <strong id="boxesFilled">0/0</strong>
+        </div>
+      </div>
+      <div class="game-title">
+        <h2 id="gameTitle">Level 01</h2>
+        <div class="order-title-meta">
+          <span class="small" id="levelName"></span>
+          <span class="small perfect-target" id="perfectTarget"></span>
+        </div>
+      </div>
+      <div class="box-section">
+        <div class="section-line">
+          <span class="eyebrow">Shipping toolboxes</span>
+          <span class="small">Match 3 bolts</span>
+        </div>
+        <div class="boxes" id="boxes"></div>
+        <div class="queue" id="queue"></div>
+      </div>
+      <div class="tray" id="tray">
+        <div>
+          <span class="eyebrow">Waiting tray</span>
+          <div class="tray-count" id="trayCount">0/5</div>
+        </div>
+        <div class="slots" id="traySlots"></div>
+      </div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board-caption">
+          <span id="benchLabel">DISASSEMBLY BENCH</span>
+          <span id="plateCount">0 plates</span>
+        </div>
+        <svg id="board" class="board" viewBox="0 0 360 332" role="group" aria-label="Layered metal plates and screws"></svg>
+      </div>
+      <div class="tools">
+        <button id="undoBtn"><b>↶</b> Undo <small id="undoCount">2 left</small></button>
+        <button id="hintBtn"><b>◇</b> Hint <small id="hintCount">3 left</small></button>
+        <button id="drillBtn"><b>＋</b> Extra slot <small id="drillCount">1 left</small></button>
+      </div>
+      <button id="adHintBtn" hidden>Watch ad · Get one hint</button>
+      <div id="trainingTip" class="training-tip" hidden></div>
+      <div class="note" id="note" role="status" aria-live="polite">Tap an exposed screw. Sort by color or symbol.</div>
+    </section>
+  </main>
+
+  <div id="adWait" hidden tabindex="-1" role="status" aria-live="polite">Preparing advertisement or privacy options…</div>
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog" id="dialog"></div>
+  </div>
+  <audio id="workshopMusic" preload="none" loop aria-hidden="true">
+    <source src="assets/audio/precision-loop.ogg" type="audio/ogg">
+    <source src="assets/audio/precision-loop.mp3" type="audio/mpeg">
+  </audio>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,542 @@
+
+> bolt-factory@2.2.0 test
+> node --test --test-reporter=tap tests/*.test.js
+
+TAP version 13
+# Subtest: web and iOS never initialize native ads; demo IDs and live guard
+ok 1 - web and iOS never initialize native ads; demo IDs and live guard
+  ---
+  duration_ms: 3.4547
+  type: 'test'
+  ...
+# Subtest: consent required form precedes initialization; denied stays off
+ok 2 - consent required form precedes initialization; denied stays off
+  ---
+  duration_ms: 1.3343
+  type: 'test'
+  ...
+# Subtest: reward requires SDK reward plus dismissal and blocks duplicates
+ok 3 - reward requires SDK reward plus dismissal and blocks duplicates
+  ---
+  duration_ms: 114.0684
+  type: 'test'
+  ...
+# Subtest: dismissed or failed ads do not reward; late reward ignored
+ok 4 - dismissed or failed ads do not reward; late reward ignored
+  ---
+  duration_ms: 2.2347
+  type: 'test'
+  ...
+# Subtest: no fill, timeout, offline and background prevent presentation
+ok 5 - no fill, timeout, offline and background prevent presentation
+  ---
+  duration_ms: 27.2884
+  type: 'test'
+  ...
+# Subtest: interstitial waits for close and throttle requires 3 clears and 2 minutes
+ok 6 - interstitial waits for close and throttle requires 3 clears and 2 minutes
+  ---
+  duration_ms: 2.2357
+  type: 'test'
+  ...
+# Subtest: privacy form rechecks consent and disables further ads
+ok 7 - privacy form rechecks consent and disables further ads
+  ---
+  duration_ms: 19.6738
+  type: 'test'
+  ...
+# Subtest: reward hint flag survives backups without changing free hints; expert rejects it
+ok 8 - reward hint flag survives backups without changing free hints; expert rejects it
+  ---
+  duration_ms: 6.1007
+  type: 'test'
+  ...
+# Subtest: Android App lifecycle registers callbacks and exit; web is untouched
+ok 9 - Android App lifecycle registers callbacks and exit; web is untouched
+  ---
+  duration_ms: 15.9154
+  type: 'test'
+  ...
+# Subtest: 14 orders and 240 bolts; all 14 witness and solver paths win, with no same-plane overlap
+ok 10 - 14 orders and 240 bolts; all 14 witness and solver paths win, with no same-plane overlap
+  ---
+  duration_ms: 2418.5637
+  type: 'test'
+  ...
+# Subtest: pinned plate stops at another plate and swings farther after obstacle removed
+ok 11 - pinned plate stops at another plate and swings farther after obstacle removed
+  ---
+  duration_ms: 2.8129
+  type: 'test'
+  ...
+# Subtest: concave outlines distinguish empty cutouts from overlapping plates and crossed edges
+ok 12 - concave outlines distinguish empty cutouts from overlapping plates and crossed edges
+  ---
+  duration_ms: 0.8562
+  type: 'test'
+  ...
+# Subtest: new profiles fit the bench and support fastening points
+ok 13 - new profiles fit the bench and support fastening points
+  ---
+  duration_ms: 63.8413
+  type: 'test'
+  ...
+# Subtest: stateful contacts replay deterministically and undo does not mutate the old state
+ok 14 - stateful contacts replay deterministically and undo does not mutate the old state
+  ---
+  duration_ms: 15.2438
+  type: 'test'
+  ...
+# Subtest: shipment events record original color, auto-routed colors and correct box slots
+ok 15 - shipment events record original color, auto-routed colors and correct box slots
+  ---
+  duration_ms: 0.5205
+  type: 'test'
+  ...
+# Subtest: migrate legacy WebView progress to Android storage; no online account or retired preferences
+ok 16 - migrate legacy WebView progress to Android storage; no online account or retired preferences
+  ---
+  duration_ms: 4.9966
+  type: 'test'
+  ...
+# Subtest: replacement device uses portable Android restore, not stale local journal
+ok 17 - replacement device uses portable Android restore, not stale local journal
+  ---
+  duration_ms: 7.7636
+  type: 'test'
+  ...
+# Subtest: same-device journal recovers latest uncommitted save; older journal cannot roll back
+ok 18 - same-device journal recovers latest uncommitted save; older journal cannot roll back
+  ---
+  duration_ms: 4.1217
+  type: 'test'
+  ...
+# Subtest: active order and draft survive native snapshot and automatic system restore
+ok 19 - active order and draft survive native snapshot and automatic system restore
+  ---
+  duration_ms: 4.7353
+  type: 'test'
+  ...
+# Subtest: writes are serialized and grouped; failed native write is retried without losing local journal
+ok 20 - writes are serialized and grouped; failed native write is retried without losing local journal
+  ---
+  duration_ms: 6.3858
+  type: 'test'
+  ...
+# Subtest: native read failure never overwrites unknown backup; browser fallback still saves locally
+ok 21 - native read failure never overwrites unknown backup; browser fallback still saves locally
+  ---
+  duration_ms: 1.0083
+  type: 'test'
+  ...
+# Subtest: browser play creates no native request; corrupt native snapshot is preserved instead of overwritten
+ok 22 - browser play creates no native request; corrupt native snapshot is preserved instead of overwritten
+  ---
+  duration_ms: 0.5618
+  type: 'test'
+  ...
+# Subtest: native generator is idempotent and backup rules contain only portable snapshot
+ok 23 - native generator is idempotent and backup rules contain only portable snapshot
+  ---
+  duration_ms: 834.0498
+  type: 'test'
+  ...
+# Subtest: guest ID follows automatically restored snapshot and never uses raw Android ID
+ok 24 - guest ID follows automatically restored snapshot and never uses raw Android ID
+  ---
+  duration_ms: 6.4005
+  type: 'test'
+  ...
+# (node:7972) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: daily orders are deterministic and solvable across 30 dates, including leap day
+ok 25 - daily orders are deterministic and solvable across 30 dates, including leap day
+  ---
+  duration_ms: 1720.5553
+  type: 'test'
+  ...
+# Subtest: all 30 campaign levels have an attainable perfect rating; booster use reduces it
+ok 26 - all 30 campaign levels have an attainable perfect rating; booster use reduces it
+  ---
+  duration_ms: 1513.3127
+  type: 'test'
+  ...
+# Subtest: ratings migrate without retroactively granting medals and cannot downgrade or duplicate
+ok 27 - ratings migrate without retroactively granting medals and cannot downgrade or duplicate
+  ---
+  duration_ms: 2.6467
+  type: 'test'
+  ...
+# Subtest: daily rewards are unique per date and never alter campaign rewards
+ok 28 - daily rewards are unique per date and never alter campaign rewards
+  ---
+  duration_ms: 112.0273
+  type: 'test'
+  ...
+# Subtest: editor validates geometry, size, color and solver; rejects invalid input
+ok 29 - editor validates geometry, size, color and solver; rejects invalid input
+  ---
+  duration_ms: 16.588
+  type: 'test'
+  ...
+# Subtest: custom runs can be resumed and never award permanent progress
+ok 30 - custom runs can be resumed and never award permanent progress
+  ---
+  duration_ms: 35.0602
+  type: 'test'
+  ...
+# Subtest: daily active run preserves date and puzzle even after midnight
+ok 31 - daily active run preserves date and puzzle even after midnight
+  ---
+  duration_ms: 46.3498
+  type: 'test'
+  ...
+# Subtest: achievements derive from permanent progress, not replays
+ok 32 - achievements derive from permanent progress, not replays
+  ---
+  duration_ms: 1.1352
+  type: 'test'
+  ...
+# (node:17156) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 100 campaign orders and five chapters, all machines attainable
+ok 33 - 100 campaign orders and five chapters, all machines attainable
+  ---
+  duration_ms: 1098.5435
+  type: 'test'
+  ...
+# Subtest: local Monday keys span month and year boundaries; weekly puzzles are deterministic and solvable
+ok 34 - local Monday keys span month and year boundaries; weekly puzzles are deterministic and solvable
+  ---
+  duration_ms: 3086.2532
+  type: 'test'
+  ...
+# Subtest: weekly rewards are isolated, unique and saved across reload
+ok 35 - weekly rewards are isolated, unique and saved across reload
+  ---
+  duration_ms: 46.5946
+  type: 'test'
+  ...
+# Subtest: v1.6 save unlocks 31, Expert runs restore and reject tool actions
+ok 36 - v1.6 save unlocks 31, Expert runs restore and reject tool actions
+  ---
+  duration_ms: 3.3861
+  type: 'test'
+  ...
+# (node:2780) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all eight original orders solve by their verified witness and by hints without boosters
+ok 37 - all eight original orders solve by their verified witness and by hints without boosters
+  ---
+  duration_ms: 1904.7905
+  type: 'test'
+  ...
+# Subtest: two fasteners keep plate stationary; one outer fastener preserves pin and lowers center of mass
+ok 38 - two fasteners keep plate stationary; one outer fastener preserves pin and lowers center of mass
+  ---
+  duration_ms: 1.0118
+  type: 'test'
+  ...
+# Subtest: center fastener has no gravitational torque
+ok 39 - center fastener has no gravitational torque
+  ---
+  duration_ms: 0.3422
+  type: 'test'
+  ...
+# Subtest: swing poses remain inside frame and preserve pin across all levels
+ok 40 - swing poses remain inside frame and preserve pin across all levels
+  ---
+  duration_ms: 284.5766
+  type: 'test'
+  ...
+# Subtest: coverage updates with moving plate geometry
+ok 41 - coverage updates with moving plate geometry
+  ---
+  duration_ms: 38.2534
+  type: 'test'
+  ...
+# Subtest: covered and previously removed bolts cannot score twice
+ok 42 - covered and previously removed bolts cannot score twice
+  ---
+  duration_ms: 3.1362
+  type: 'test'
+  ...
+# Subtest: toolbox routing ships three matching bolts and moves waiting colors
+ok 43 - toolbox routing ships three matching bolts and moves waiting colors
+  ---
+  duration_ms: 8.1028
+  type: 'test'
+  ...
+# Subtest: search finds a legal tray-full loss, and replay can restore previous state
+ok 44 - search finds a legal tray-full loss, and replay can restore previous state
+  ---
+  duration_ms: 0.6758
+  type: 'test'
+  ...
+# Subtest: extra slot and undo replay remain deterministic
+ok 45 - extra slot and undo replay remain deterministic
+  ---
+  duration_ms: 0.6101
+  type: 'test'
+  ...
+# Subtest: profile and active state round-trip; parts cannot duplicate
+ok 46 - profile and active state round-trip; parts cannot duplicate
+  ---
+  duration_ms: 13.5456
+  type: 'test'
+  ...
+# (node:1196) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: original eighteen orders preserve exact geometry, fasteners, colors and dependencies
+ok 47 - original eighteen orders preserve exact geometry, fasteners, colors and dependencies
+  ---
+  duration_ms: 14.1426
+  type: 'test'
+  ...
+# Subtest: catalog contains at least twelve generated orders with unique deterministic layouts
+ok 48 - catalog contains at least twelve generated orders with unique deterministic layouts
+  ---
+  duration_ms: 24.9634
+  type: 'test'
+  ...
+# Subtest: all generated orders are solvable without boosters and keep storage below capacity
+ok 49 - all generated orders are solvable without boosters and keep storage below capacity
+  ---
+  duration_ms: 2025.2754
+  type: 'test'
+  ...
+# Subtest: cover and chained retaining carriers lock the correct fasteners
+ok 50 - cover and chained retaining carriers lock the correct fasteners
+  ---
+  duration_ms: 314.8322
+  type: 'test'
+  ...
+# Subtest: level 30 saves restore deterministically with an extra slot and retain old unlocks
+ok 51 - level 30 saves restore deterministically with an extra slot and retain old unlocks
+  ---
+  duration_ms: 18.6899
+  type: 'test'
+  ...
+# Subtest: generation scales to 100 orders using stable seeds and verified no-booster solutions
+ok 52 - generation scales to 100 orders using stable seeds and verified no-booster solutions
+  ---
+  duration_ms: 1645.8729
+  type: 'test'
+  ...
+# Subtest: 30-screw bound is enforced before 32-bit mask overflow
+ok 53 - 30-screw bound is enforced before 32-bit mask overflow
+  ---
+  duration_ms: 1.2897
+  type: 'test'
+  ...
+# (node:4932) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: four handcrafted showcases are legal and solvable without tools
+ok 54 - four handcrafted showcases are legal and solvable without tools
+  ---
+  duration_ms: 82.8938
+  type: 'test'
+  ...
+# Subtest: workbench finishes unlock at exact milestones and invalid saves fall back
+ok 55 - workbench finishes unlock at exact milestones and invalid saves fall back
+  ---
+  duration_ms: 0.9262
+  type: 'test'
+  ...
+# Subtest: showcase ratings isolated, cannot downgrade, and run restores correctly
+ok 56 - showcase ratings isolated, cannot downgrade, and run restores correctly
+  ---
+  duration_ms: 36.9982
+  type: 'test'
+  ...
+# Subtest: old profiles migrate and cosmetic settings persist and retired options are ignored
+ok 57 - old profiles migrate and cosmetic settings persist and retired options are ignored
+  ---
+  duration_ms: 1.0172
+  type: 'test'
+  ...
+# Subtest: training is contextual and never gives Expert or showcase assistance
+ok 58 - training is contextual and never gives Expert or showcase assistance
+  ---
+  duration_ms: 0.978
+  type: 'test'
+  ...
+# (node:4124) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 12 orders total, all 210 bolts and 70 plates preserve the sorting economy
+ok 59 - 12 orders total, all 210 bolts and 70 plates preserve the sorting economy
+  ---
+  duration_ms: 64.7031
+  type: 'test'
+  ...
+# Subtest: actual concave cutouts, not bounding rectangles, determine access
+ok 60 - actual concave cutouts, not bounding rectangles, determine access
+  ---
+  duration_ms: 0.4377
+  type: 'test'
+  ...
+# Subtest: new profiles support every fastening point and fit within frame
+ok 61 - new profiles support every fastening point and fit within frame
+  ---
+  duration_ms: 1.3552
+  type: 'test'
+  ...
+# Subtest: every new order has actual guide-post contact that changes the swing stop
+ok 62 - every new order has actual guide-post contact that changes the swing stop
+  ---
+  duration_ms: 32.5976
+  type: 'test'
+  ...
+# Subtest: free plates fall completely through chute, without penetrating side rails
+ok 63 - free plates fall completely through chute, without penetrating side rails
+  ---
+  duration_ms: 2983.9102
+  type: 'test'
+  ...
+# Subtest: legacy profile unlocks new orders, music setting and active new level restore
+ok 64 - legacy profile unlocks new orders, music setting and active new level restore
+  ---
+  duration_ms: 14.0132
+  type: 'test'
+  ...
+# Subtest: music waits for gesture, pauses and resumes, respects its independent toggle
+ok 65 - music waits for gesture, pauses and resumes, respects its independent toggle
+  ---
+  duration_ms: 0.5966
+  type: 'test'
+  ...
+# Subtest: music files exist and missing audio never blocks play
+ok 66 - music files exist and missing audio never blocks play
+  ---
+  duration_ms: 1.0426
+  type: 'test'
+  ...
+# Subtest: automatically create valid guest ID once and preserve legacy progress
+ok 67 - automatically create valid guest ID once and preserve legacy progress
+  ---
+  duration_ms: 22.3421
+  type: 'test'
+  ...
+# Subtest: invalid guest identifiers are discarded and replaced
+ok 68 - invalid guest identifiers are discarded and replaced
+  ---
+  duration_ms: 0.7837
+  type: 'test'
+  ...
+# Subtest: removed settings discarded; high contrast retained
+ok 69 - removed settings discarded; high contrast retained
+  ---
+  duration_ms: 0.5259
+  type: 'test'
+  ...
+# Subtest: native normalization retains guest profile, moves, and draft; rejects invalid active order
+ok 70 - native normalization retains guest profile, moves, and draft; rejects invalid active order
+  ---
+  duration_ms: 16.4033
+  type: 'test'
+  ...
+# Subtest: manual file backup UI and Android picker methods removed
+ok 71 - manual file backup UI and Android picker methods removed
+  ---
+  duration_ms: 83.7159
+  type: 'test'
+  ...
+# Subtest: normal impulse transfers momentum between moving free plates with restitution
+ok 72 - normal impulse transfers momentum between moving free plates with restitution
+  ---
+  duration_ms: 13.1522
+  type: 'test'
+  ...
+# Subtest: off-center contact adds angular motion and dissipates energy
+ok 73 - off-center contact adds angular motion and dissipates energy
+  ---
+  duration_ms: 0.8697
+  type: 'test'
+  ...
+# Subtest: floor friction slows lateral motion more than frictionless contact
+ok 74 - floor friction slows lateral motion more than frictionless contact
+  ---
+  duration_ms: 0.6266
+  type: 'test'
+  ...
+# Subtest: SAT detects separated, intersecting and rotated body proxies
+ok 75 - SAT detects separated, intersecting and rotated body proxies
+  ---
+  duration_ms: 0.6109
+  type: 'test'
+  ...
+# Subtest: chute simulation produces actual impacts, caps body count, and never mutates previous snapshot
+ok 76 - chute simulation produces actual impacts, caps body count, and never mutates previous snapshot
+  ---
+  duration_ms: 917.0129
+  type: 'test'
+  ...
+# Subtest: four screw types have individual extraction specifications without changing color routing
+ok 77 - four screw types have individual extraction specifications without changing color routing
+  ---
+  duration_ms: 11.3171
+  type: 'test'
+  ...
+# Subtest: two new compact mechanical orders are solvable, all fastening points supported
+ok 78 - two new compact mechanical orders are solvable, all fastening points supported
+  ---
+  duration_ms: 102.377
+  type: 'test'
+  ...
+# Subtest: all twelve machines have separate assembly parts with staggered animations
+ok 79 - all twelve machines have separate assembly parts with staggered animations
+  ---
+  duration_ms: 12.5577
+  type: 'test'
+  ...
+# Subtest: Compound Drive contact remains deterministic on an alternate path
+ok 80 - Compound Drive contact remains deterministic on an alternate path
+  ---
+  duration_ms: 40.3823
+  type: 'test'
+  ...
+# Subtest: both new three-stage orders solve without boosters
+ok 81 - both new three-stage orders solve without boosters
+  ---
+  duration_ms: 31.0707
+  type: 'test'
+  ...
+# Subtest: cover retains all internal fasteners until completely detached, even after swinging
+ok 82 - cover retains all internal fasteners until completely detached, even after swinging
+  ---
+  duration_ms: 1.0662
+  type: 'test'
+  ...
+# Subtest: governor gear retains piston and spring, base retained until all internals cleared
+ok 83 - governor gear retains piston and spring, base retained until all internals cleared
+  ---
+  duration_ms: 11.4637
+  type: 'test'
+  ...
+# Subtest: service gate replays and restores upon undo, with no mutation of old state
+ok 84 - service gate replays and restores upon undo, with no mutation of old state
+  ---
+  duration_ms: 1.7414
+  type: 'test'
+  ...
+# Subtest: moving mechanisms have distinct release poses
+ok 85 - moving mechanisms have distinct release poses
+  ---
+  duration_ms: 0.5303
+  type: 'test'
+  ...
+# Subtest: large cover and carriers remain finite in the recovery chute
+ok 86 - large cover and carriers remain finite in the recovery chute
+  ---
+  duration_ms: 719.2953
+  type: 'test'
+  ...
+1..86
+# tests 86
+# suites 0
+# pass 86
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 11730.2446

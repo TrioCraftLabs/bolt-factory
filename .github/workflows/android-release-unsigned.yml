@@ -31,16 +31,18 @@ jobs:
           node-version: '22'
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
 
-      - name: Install Android build tools
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Accept Android SDK licenses
+        run: yes | sdkmanager --licenses || true
 
       - name: Block test or invalid ad configuration
         run: node --input-type=module -e "import {AD_CONFIG,validConfig} from './src/platform/ad-config.js'; if(!['off','live'].includes(AD_CONFIG.mode)||!validConfig(AD_CONFIG)) process.exit(1)"

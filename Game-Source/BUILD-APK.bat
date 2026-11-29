@@ -35,11 +35,20 @@ if not exist "%APK_SRC%" (echo [ERROR] Expected APK not found at "%APK_SRC%".& g
 
 if not exist "%APK_DEST_DIR%" mkdir "%APK_DEST_DIR%"
 set "APK_DEST=%APK_DEST_DIR%\BoltFactory-v%APP_VERSION%-debug.apk"
-echo [3/3] Copying APK to "%APK_DEST%"...
+echo [3/3] Copying APK to "%APK_DEST%" and "APK\"...
 copy /y "%APK_SRC%" "%APK_DEST%" >nul
 if errorlevel 1 goto :fail
 
-for %%F in ("%APK_DEST%") do echo. & echo [SUCCESS] Debug APK ready: %%~fF (%%~zF bytes)
+if not exist "APK" mkdir "APK"
+set "APK_LOCAL=APK\BoltFactory-v%APP_VERSION%-debug.apk"
+copy /y "%APK_SRC%" "%APK_LOCAL%" >nul
+if errorlevel 1 goto :fail
+
+if not exist "..\APK" mkdir "..\APK"
+copy /y "%APK_SRC%" "..\APK\BoltFactory-v%APP_VERSION%-debug.apk" >nul
+
+for %%F in ("%APK_DEST%") do echo. & echo [SUCCESS] Central APK ready: %%~fF (%%~zF bytes)
+for %%F in ("%APK_LOCAL%") do echo [SUCCESS] Game Folder APK:   %%~fF (%%~zF bytes)
 pause
 exit /b 0
 

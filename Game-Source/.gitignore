@@ -8,6 +8,8 @@ android/local.properties
 *.jks
 *.keystore
 keystore.properties
+*.apk
+APK/
 
 qa-output/
 __pycache__/

@@ -2,13 +2,19 @@
 
 Current v2.2.0 test source. No APK or AAB is included. Android SDK and registry access remain unavailable here; compile and test on a separate machine. See [../releases/GUEST-PROFILE-v2.2.md](../releases/GUEST-PROFILE-v2.2.md) for native save and recovery tests.
 
-## Fastest route: GitHub Actions
+## Local Windows APK build & verification
 
-1. Create a private GitHub repository `bolt-factory`. Extract the ZIP and upload the CONTENTS of the `Game-Source` folder at repository root (not an extra nested folder). Include `.github/workflows/android-debug.yml`. With Git installed, from the extracted directory: `git init`, `git add .`, `git commit -m "Bolt Factory Android QA"`, `git branch -M main`, `git remote add origin https://github.com/YOUR-USERNAME/bolt-factory.git`, `git push -u origin main`. Use your own repository URL and normal Git authentication; do not store credentials in the source. Use a new empty repository or handle existing Git history normally.
-2. Actions > Bolt Factory Android test APK > Run workflow. Select the main branch. Leave `emulator_test` unchecked for the first APK build, or check it for the optional offline emulator smoke test. The emulator test uses a disposable emulator and clears that emulator's Bolt Factory app data. Never use it on a personal device.
-3. The workflow installs dependencies, runs regression and verification unit tests, creates the Android project and generates the debug APK. It checks the signature, debug flag, package ID, version, SDK levels and byte-for-byte web asset contents. Download `bolt-factory-v2.2-android-debug-apk` and `apk-verification` from the run's Artifacts section. Extract the artifact ZIP to get `app-debug.apk`. The verification artifact includes SHA-256, badging, signature details and the npm lockfile. Retain the lockfile for future reproducible builds. No credentials or release signing keys are required.
-4. If selected, the emulator stage installs the APK and checks offline startup, first screw removal via touch, Android Back, force-stop/relaunch and save restoration. The workflow uploads screenshots, logcat and a JSON report under `android-emulator-evidence`. It requires KVM and a debuggable WebView; failure means inspect the logs, not that a test passed. APK and verification artifacts are uploaded before the optional emulator stage. It does not exercise actual ads, performance, or every device.
-5. If the build fails, open the first failed step in Actions and share its error text. If `npm install` fails due to a version issue, review the actual registry versions and compatibility; don't bypass dependencies using `--force`. A downloaded artifact is not automatically a Play-ready release.
+Build and verify the debug APK locally inside `Game-Source\` using Microsoft OpenJDK 21 (`D:\GameStudio\JDK21`), Android SDK (`D:\GameStudio\AndroidSDK`), and Gradle 8.14.3 (`D:\GameStudio\Gradle`).
+
+1. Double-click `SETUP.bat` (or run `npm install`, `npm test`, and `npm run android:init` in PowerShell with `JAVA_HOME=D:\GameStudio\JDK21`).
+2. Double-click `BUILD-APK.bat` (or run `npm run android:apk`).
+3. Verify the generated debug APK metadata and web assets (optional):
+   ```powershell
+   python scripts/verify-apk.py android/app/build/outputs/apk/debug/app-debug.apk
+   ```
+4. The debug APK is output at `android\app\build\outputs\apk\debug\app-debug.apk` and copied by `BUILD-APK.bat` to `D:\GameStudio\APK\BoltFactory-v2.2.0-debug.apk`. No release signing keys are needed for debug APK testing.
+
+See [../../LOCAL-BUILD.md](../../LOCAL-BUILD.md) for full Windows setup, offline rebuilds, signed AAB instructions, and troubleshooting.
 
 ## Physical phone: manual acceptance
 

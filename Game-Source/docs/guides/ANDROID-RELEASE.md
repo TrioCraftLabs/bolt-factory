@@ -15,8 +15,20 @@ Node.js 22+, JDK 21, Android Studio 2025.2.1 or newer, Android SDK platform 36 a
 
 Package ID: `com.boltfactory.game` (proposed; confirm it is available and permanent before publication). App version 2.2.0; versionCode 20200. If already published under a different package ID, preserve that ID before generating Android. Increment versionCode above any existing Play release. Original launcher artwork is used to generate adaptive icons and splash resources. API 36 may override portrait restrictions on large screens; the game is responsive.
 
-### Online build without local Android Studio
-Upload the full extracted source tree, including `.github/workflows/android-debug.yml`, to a private GitHub repository. Select Actions → Bolt Factory Android test APK → Run workflow. Download `bolt-factory-v2.2-android-debug-apk` from a successful run. This workflow is supplied but not executed in the authoring environment. Resolve any dependency or platform errors reported in the first cloud build, then commit the generated lockfile. No signing secrets are needed for the debug APK.
+### Local Windows build toolchain
+
+Configure Java 21, Android SDK, and the local Gradle 8.14.3 cache in PowerShell (or run `SETUP.bat` / `BUILD-APK.bat` / `BUILD-AAB.bat` / `OPEN-ANDROID.bat` directly from `Game-Source/`):
+
+```powershell
+$env:JAVA_HOME = "D:\GameStudio\JDK21"
+$env:ANDROID_HOME = "D:\GameStudio\AndroidSDK"
+$env:GRADLE_USER_HOME = "D:\GameStudio\Gradle"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+```
+
+- Debug APK output: `android\app\build\outputs\apk\debug\app-debug.apk` (copied by `BUILD-APK.bat` to `D:\GameStudio\APK\BoltFactory-v2.2.0-debug.apk`).
+- Signed AAB output (when release signing is configured): `D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab`.
+- See [../../LOCAL-BUILD.md](../../LOCAL-BUILD.md) for offline rebuilds, keystore backup, and Windows troubleshooting.
 
 ## AdMob test behavior
 

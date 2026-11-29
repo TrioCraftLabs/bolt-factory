@@ -1,4 +1,4 @@
-> **v2.2.0 current release:** Automatic local guest profile added; manual JSON backup/restore removed. Native automatic saves and Android system backup eligibility retained. Performance Mode and Larger Text remain removed. See [GUEST-PROFILE-v2.2.md](docs/releases/GUEST-PROFILE-v2.2.md), [ANDROID-RELEASE.md](docs/guides/ANDROID-RELEASE.md), and [APK-TESTING.md](docs/guides/APK-TESTING.md). Historical sections and version-specific notes below are retained for development history only.
+> **v2.2.0 current release:** Automatic local guest profile added; manual JSON backup/restore removed. Native automatic saves and Android system backup eligibility retained. Performance Mode and Larger Text remain removed. See [GUEST-PROFILE-v2.2.md](docs/releases/GUEST-PROFILE-v2.2.md), [LOCAL-BUILD.md](LOCAL-BUILD.md), [ANDROID-RELEASE.md](docs/guides/ANDROID-RELEASE.md), and [APK-TESTING.md](docs/guides/APK-TESTING.md). Historical sections and version-specific notes below are retained for development history only.
 
 > **v2.0 Android release preparation:** See [ANDROID-RELEASE.md](docs/guides/ANDROID-RELEASE.md) for native test ads, Android generation, APK workflow, signing and verification limits. Older sections below describe previous web releases.
 
@@ -25,6 +25,8 @@ npm start
 npm test
 npm run preview
 ```
+
+For local Windows Android APK and signed AAB builds (`npm run android:init`, `npm run android:sync`, `npm run android:open`, `npm run android:apk`, `npm run android:aab`, and the one-click `SETUP.bat` / `BUILD-APK.bat` / `BUILD-AAB.bat` / `OPEN-ANDROID.bat` scripts), see [LOCAL-BUILD.md](LOCAL-BUILD.md) and [docs/guides/ANDROID-RELEASE.md](docs/guides/ANDROID-RELEASE.md).
 
 `npm run preview` exports `bolt-factory-preview.html`, an offline, self-contained build for direct browser testing. The modular source remains the editable source of truth. A static HTTP server is required for the ES-module version. Web and standalone previews save to their own browser origin/file storage; copy/migration between origins is not automatic.
 

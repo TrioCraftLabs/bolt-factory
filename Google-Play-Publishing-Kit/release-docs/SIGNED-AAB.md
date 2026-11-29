@@ -20,20 +20,40 @@ npm run android:open
 
 Commit the generated package-lock.json after verifying dependency resolution. In Android Studio, wait for Gradle sync. Choose Build > Generate Signed App Bundle or APK > Android App Bundle. Select or create your upload keystore, choose release, then build. Use a strong unique password and keep an encrypted offline backup of the keystore and credentials. For an existing Play app, use its registered upload key (or approved replacement). Expected output: `android/app/build/outputs/bundle/release/app-release.aab` (check the actual Studio output).
 
-## Option B — cloud unsigned bundle, local signing (no Android Studio needed for signing)
-The optional `android-release-unsigned.yml` in this kit is a drop-in GitHub Actions workflow. It is already installed in `.github/workflows/android-release-unsigned.yml` inside the included game source repository, after completing configuration above. It builds a release bundle and uploads the unsigned artifact only; no private keys are sent to GitHub. It refuses test ads. The workflow has not run here. Download the unsigned AAB after a successful run. JDK 21 is enough for signing locally. For a new app only, create an upload key:
+## Option B — Local Gradle CLI bundle + `jarsigner` (Windows PowerShell)
 
-```sh
-keytool -genkeypair -v -keystore bolt-factory-upload.p12 -storetype PKCS12 -alias bolt-factory-upload -keyalg RSA -keysize 2048 -validity 10000
+Use Java 21 (`D:\GameStudio\JDK21`) to build the release bundle locally and sign a copy with your upload keystore stored in `D:\GameStudio\Keystore\`. Never save keystores or passwords inside the repository.
+
+For a new app only, create an upload key once:
+
+```powershell
+& "D:\GameStudio\JDK21\bin\keytool.exe" -genkeypair -v `
+  -keystore "D:\GameStudio\Keystore\bolt-factory-upload.p12" `
+  -storetype PKCS12 -alias bolt-factory-upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Prompts request passwords and certificate information; fill in locally. Save the keystore outside the repository. If a key already exists, do not generate another. Sign a copy with the registered upload key and alias (adjust paths/alias as needed):
+If a key already exists, do not generate another. Build the release bundle and sign a copy in `D:\GameStudio\AAB\`:
 
-```sh
-jarsigner -keystore bolt-factory-upload.p12 -signedjar bolt-factory-release.aab app-release.aab bolt-factory-upload
-jarsigner -verify -verbose -certs bolt-factory-release.aab
-keytool -list -v -keystore bolt-factory-upload.p12 -alias bolt-factory-upload
+```powershell
+$env:JAVA_HOME = "D:\GameStudio\JDK21"
+$env:ANDROID_HOME = "D:\GameStudio\AndroidSDK"
+$env:GRADLE_USER_HOME = "D:\GameStudio\Gradle"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+
+npm run android:sync
+Push-Location android
+.\gradlew.bat bundleRelease
+Pop-Location
+
+& "D:\GameStudio\JDK21\bin\jarsigner.exe" `
+  -keystore "D:\GameStudio\Keystore\bolt-factory-upload.p12" `
+  -signedjar "D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab" `
+  "android\app\build\outputs\bundle\release\app-release.aab" bolt-factory-upload
+& "D:\GameStudio\JDK21\bin\jarsigner.exe" -verify -verbose -certs "D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab"
+& "D:\GameStudio\JDK21\bin\keytool.exe" -list -v -keystore "D:\GameStudio\Keystore\bolt-factory-upload.p12" -alias bolt-factory-upload
 ```
+
+Alternatively, configure `android\keystore.properties` (gitignored) and `signingConfigs.release` in `android\app\build.gradle`, then run `BUILD-AAB.bat` (or `npm run android:aab`).
 
 Check the signing result and certificate fingerprint, and compare to the registered Play upload certificate if applicable. Self-signed upload certificate warnings can occur; investigate unexpected signatures, missing entries or failed verification. Do not use apksigner to sign an AAB. Validate with the official bundletool (`java -jar bundletool-all.jar validate --bundle=bolt-factory-release.aab`, substituting the downloaded jar path) and inspect the final package, manifest, API target, permissions, ad config and assets. APK installation still requires APKs generated from the bundle, or Play internal testing; an AAB is not directly installable.
 

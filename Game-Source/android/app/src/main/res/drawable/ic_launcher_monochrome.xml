@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Precision 8-tooth industrial gear + inner hexagonal bolt socket (safe zone 24..84) -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M49.5,24 L58.5,24 L60,30.2 A25,25 0 0,1 67,33.1 L72.5,29.5 L78.8,35.8 L75.2,41.3 A25,25 0 0,1 78.1,48.3 L84,49.8 L84,58.8 L77.8,60.3 A25,25 0 0,1 74.9,67.3 L78.5,72.8 L72.2,79.1 L66.7,75.5 A25,25 0 0,1 59.7,78.4 L58.2,84.3 L49.2,84.3 L47.7,78.1 A25,25 0 0,1 40.7,75.2 L35.2,78.8 L28.9,72.5 L32.5,67 A25,25 0 0,1 29.6,60 L23.7,58.5 L23.7,49.5 L29.9,48 A25,25 0 0,1 32.8,41 L29.2,35.5 L35.5,29.2 L41,32.8 A25,25 0 0,1 48,29.9 Z M54,37.5 A16.5,16.5 0 1,0 54,70.5 A16.5,16.5 0 1,0 54,37.5 Z M54,44.5 L62.2,49.2 L62.2,58.8 L54,63.5 L45.8,58.8 L45.8,49.2 Z" />
+</vector>

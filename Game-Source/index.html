@@ -4,11 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#1c232c">
+  <meta name="color-scheme" content="dark">
   <title>Bolt Factory — Screw Puzzle</title>
   <link rel="icon" href="assets/images/launcher-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
+  <!-- Precision industrial SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="bf-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M10.35 5.82 L10.63 2.75 L13.37 2.75 L13.65 5.82 L15.2 6.46 L17.56 4.49 L19.51 6.44 L17.54 8.8 L18.18 10.35 L21.25 10.63 L21.25 13.37 L18.18 13.65 L17.54 15.2 L19.51 17.56 L17.56 19.51 L15.2 17.54 L13.65 18.18 L13.37 21.25 L10.63 21.25 L10.35 18.18 L8.8 17.54 L6.44 19.51 L4.49 17.56 L6.46 15.2 L5.82 13.65 L2.75 13.37 L2.75 10.63 L5.82 10.35 L6.46 8.8 L4.49 6.44 L6.44 4.49 L8.8 6.46 Z"/>
+      </symbol>
+      <symbol id="bf-back" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 5.5L8.5 12 15 18.5"/>
+      </symbol>
+      <symbol id="bf-pause" viewBox="0 0 24 24">
+        <rect x="6" y="4.5" width="4.4" height="15" rx="1.8" fill="currentColor"/>
+        <rect x="13.6" y="4.5" width="4.4" height="15" rx="1.8" fill="currentColor"/>
+      </symbol>
+      <symbol id="bf-undo" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+      </symbol>
+      <symbol id="bf-hint" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2l7.8 8.8L12 20.8 4.2 12 12 3.2z"/>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="bf-slot" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+      </symbol>
+      <symbol id="bf-check" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5.5 12.5l4.2 4.2 8.8-9.2"/>
+      </symbol>
+      <symbol id="bf-diamond" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 4l7 8-7 8-7-8z"/>
+      </symbol>
+    </defs>
+  </svg>
   <main class="app" id="app">
     <section id="splash" class="screen splash active" aria-label="Loading">
       <div class="intro-label">PRECISION WORKS / SYSTEM START</div>
@@ -24,7 +57,7 @@
         <span class="brand">BF / PRECISION WORKS</span>
         <div class="top-actions">
           <button id="profileBtn" aria-label="Profile">Profile</button>
-          <button class="icon" id="settingsBtn" aria-label="Settings">⚙</button>
+          <button class="icon" id="settingsBtn" aria-label="Settings"><svg class="ui-icon" aria-hidden="true"><use href="#bf-gear"/></svg></button>
         </div>
       </header>
       <div class="hero">
@@ -86,7 +119,7 @@
 
     <section id="profile" class="screen" aria-label="Player profile">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">PERSONNEL / PROFILE</span>
         <span class="pill">GUEST</span>
       </header>
@@ -142,7 +175,7 @@
 
     <section id="levels" class="screen" aria-label="Level select">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">SELECT LEVEL</span>
         <span id="levelProgress" class="pill"></span>
       </header>
@@ -155,7 +188,7 @@
 
     <section id="workshop" class="screen" aria-label="Workshop">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">WORKSHOP</span>
         <span class="pill" id="partsPill"></span>
       </header>
@@ -166,7 +199,7 @@
 
     <section id="daily" class="screen" aria-label="Daily factory order">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">DAILY DISPATCH</span>
         <span class="pill" id="dailyDate"></span>
       </header>
@@ -183,7 +216,7 @@
 
     <section id="weekly" class="screen" aria-label="Weekly factory order">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">WEEKLY DISPATCH</span>
         <span class="pill" id="weeklyDate"></span>
       </header>
@@ -200,7 +233,7 @@
 
     <section id="achievements" class="screen" aria-label="Achievements">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">QUALITY CERTIFICATES</span>
       </header>
       <h2>Factory achievements</h2>
@@ -228,7 +261,7 @@
 
     <section id="editor" class="screen" aria-label="Mechanical level editor">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">DESIGN BENCH</span>
         <span id="editorCount" class="pill"></span>
       </header>
@@ -276,7 +309,7 @@
 
     <section id="showcase" class="screen" aria-label="Showcase orders">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">PRECISION SHOWCASE</span>
       </header>
       <h2>Handcrafted machinery</h2>
@@ -286,7 +319,7 @@
 
     <section id="finishes" class="screen" aria-label="Workbench finishes">
       <header class="top">
-        <button class="icon" data-home aria-label="Home">‹</button>
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
         <span class="brand">FINISH LIBRARY</span>
       </header>
       <h2>Make the bench yours</h2>
@@ -298,7 +331,7 @@
       <header class="top game-top">
         <span class="brand">BOLT FACTORY</span>
         <span class="pill" id="bestPill">BEST 0</span>
-        <button class="icon" id="pauseBtn" aria-label="Pause">Ⅱ</button>
+        <button class="icon" id="pauseBtn" aria-label="Pause"><svg class="ui-icon" aria-hidden="true"><use href="#bf-pause"/></svg></button>
       </header>
       <div class="hud">
         <div class="stat">
@@ -344,9 +377,9 @@
         <svg id="board" class="board" viewBox="0 0 360 332" role="group" aria-label="Layered metal plates and screws"></svg>
       </div>
       <div class="tools">
-        <button id="undoBtn"><b>↶</b> Undo <small id="undoCount">2 left</small></button>
-        <button id="hintBtn"><b>◇</b> Hint <small id="hintCount">3 left</small></button>
-        <button id="drillBtn"><b>＋</b> Extra slot <small id="drillCount">1 left</small></button>
+        <button id="undoBtn"><b><svg class="ui-icon" aria-hidden="true"><use href="#bf-undo"/></svg></b> Undo <small id="undoCount">2 left</small></button>
+        <button id="hintBtn"><b><svg class="ui-icon" aria-hidden="true"><use href="#bf-hint"/></svg></b> Hint <small id="hintCount">3 left</small></button>
+        <button id="drillBtn"><b><svg class="ui-icon" aria-hidden="true"><use href="#bf-slot"/></svg></b> Extra slot <small id="drillCount">1 left</small></button>
       </div>
       <button id="adHintBtn" hidden>Watch ad · Get one hint</button>
       <div id="trainingTip" class="training-tip" hidden></div>

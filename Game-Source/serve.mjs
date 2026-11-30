@@ -5,11 +5,15 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT) || 8765;
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.ogg': 'audio/ogg',
   '.mp3': 'audio/mpeg',
   '.json': 'application/json',
@@ -32,11 +36,16 @@ http
       res.writeHead(200, {
         'Content-Type': types[path.extname(filePath)] || 'application/octet-stream',
       });
-      createReadStream(filePath).pipe(res);
+      const stream = createReadStream(filePath);
+      stream.on('error', () => {
+        if (!res.headersSent) res.writeHead(404);
+        res.end();
+      });
+      stream.pipe(res);
     } catch {
       res.writeHead(404).end('Not found');
     }
   })
-  .listen(8765, '127.0.0.1', () => {
-    console.log('Bolt Factory: http://127.0.0.1:8765');
+  .listen(port, '127.0.0.1', () => {
+    console.log(`Bolt Factory: http://127.0.0.1:${port}`);
   });

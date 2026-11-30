@@ -7,7 +7,15 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 
 for (const entry of ['src', 'styles', 'assets', 'index.html', 'privacy.html']) {
-  await cp(new URL(entry, root), new URL(entry, out), { recursive: true });
+  await cp(new URL(entry, root), new URL(entry, out), {
+    recursive: true,
+    filter: (src) => {
+      const normalized = src.replace(/\\/g, '/');
+      if (normalized.includes('/assets/branding')) return false;
+      if (normalized.endsWith('.txt')) return false;
+      return true;
+    },
+  });
 }
 
 console.log('Offline web build ready: www/');

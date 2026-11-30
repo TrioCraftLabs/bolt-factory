@@ -1,5 +1,6 @@
 import { configureNativeSave } from './configure-native-save.mjs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { AD_CONFIG, validConfig } from '../src/platform/ad-config.js';
 
 const root = new URL('../', import.meta.url);
@@ -55,5 +56,17 @@ g = g
   .replace(/\bversionName\s+["'][^"']+["']/, `versionName "${pkg.version}"`);
 await writeFile(gradle, g);
 
+const mipmapAny = new URL('android/app/src/main/res/mipmap-anydpi-v26/', root);
+if (!existsSync(mipmapAny)) await mkdir(mipmapAny, { recursive: true });
+const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
+`;
+await writeFile(new URL('ic_launcher.xml', mipmapAny), adaptiveXml);
+await writeFile(new URL('ic_launcher_round.xml', mipmapAny), adaptiveXml);
+
 await configureNativeSave();
-console.log('Android manifest and version configured:', pkg.version, code, AD_CONFIG.mode);
+console.log('Android manifest, adaptive icons, and version configured:', pkg.version, code, AD_CONFIG.mode);

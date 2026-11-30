@@ -1,6 +1,7 @@
 import { gameStorage } from '../systems/save-store.js';
 import { ads, AdFrequency } from '../platform/android-ads.js';
 import { wireAndroid, exitAndroid } from '../platform/lifecycle.js';
+import { createNetworkGate } from '../platform/network-gate.js';
 import { SHOWCASE } from '../game/showcase.js';
 import { BENCHES, benchUnlocked, selectedBench, guideText } from '../systems/polish.js';
 import { CONFIG, FASTENERS } from '../config.js';
@@ -56,6 +57,7 @@ function applyPreferences() {
 }
 
 const music = new WorkshopMusic($('workshopMusic'));
+let networkGate;
 
 function syncMusic() {
   music.update(
@@ -63,6 +65,7 @@ function syncMusic() {
     screen !== 'splash' &&
       !modal &&
       !adBusy &&
+      !networkGate?.blocked &&
       nativeActive &&
       !document.hidden &&
       (screen !== 'game' || run?.state.status === 'playing')
@@ -226,9 +229,10 @@ function startLevel(i) {
 }
 
 function startOrder(level, kind = 'campaign', meta = {}) {
-  if (busy) {
+  if (busy || networkGate?.blocked) {
     return;
   }
+  void networkGate?.check();
   clearTimeout(resultTimer);
   closeModal();
   run = {
@@ -327,7 +331,11 @@ function refreshAchievements() {
   $('achievementList').innerHTML = achievements(profile, parts(profile))
     .map(
       (a) =>
-        `<article class="achievement-card ${a.value >= a.target ? 'earned' : ''}"><div class="achievement-mark">${a.value >= a.target ? '✓' : '◇'}</div><div><h3>${a.name}</h3><p class="small">${a.desc}</p><div class="progress"><div style="width:${Math.min(100, (a.value / a.target) * 100)}%"></div></div><p class="small">${Math.min(a.value, a.target)} / ${a.target}${a.value >= a.target ? ' · Certified' : ''}</p></div></article>`
+        `<article class="achievement-card ${a.value >= a.target ? 'earned' : ''}"><div class="achievement-mark">${
+          a.value >= a.target
+            ? '<svg class="ui-icon" aria-hidden="true"><use href="#bf-check"/></svg>'
+            : '<svg class="ui-icon" aria-hidden="true"><use href="#bf-diamond"/></svg>'
+        }</div><div><h3>${a.name}</h3><p class="small">${a.desc}</p><div class="progress"><div style="width:${Math.min(100, (a.value / a.target) * 100)}%"></div></div><p class="small">${Math.min(a.value, a.target)} / ${a.target}${a.value >= a.target ? ' · Certified' : ''}</p></div></article>`
     )
     .join('');
 }
@@ -1172,19 +1180,57 @@ window.addEventListener('pagehide', () => {
   music.update(profile.music, false);
   saveRun(run);
 });
+window.addEventListener('blur', () => {
+  music.update(profile.music, false);
+  suspendAudio();
+});
+window.addEventListener('focus', syncMusic);
 window.addEventListener('pageshow', syncMusic);
+
+networkGate = createNetworkGate({
+  appName: 'Bolt Factory',
+  canRestoreApp: () => !modal && !adBusy,
+  isBusy: () => adBusy,
+  onOffline() {
+    saveProfile(profile);
+    saveRun(run);
+    void gameStorage.flush();
+    suspendAudio();
+    $('overlay').inert = true;
+    if (!adBusy && screen === 'game' && !modal) {
+      pause();
+    }
+    syncMusic();
+  },
+  onOnline() {
+    $('overlay').inert = adBusy;
+    if (screen !== 'splash' && ads.enabled && (!adStarted || !ads.ready)) {
+      adStarted = true;
+      void adOperation(() => ads.initialize());
+    }
+    syncMusic();
+  },
+});
 
 document
   .querySelectorAll('.logo-slot')
   .forEach((el) => (el.innerHTML = '<img class="logo" src="assets/images/launcher-mark.svg" alt="">'));
-setTimeout(() => {
+const startupReady = networkGate.ensureReady();
+Promise.all([
+  new Promise((resolve) => setTimeout(resolve, CONFIG.splashMs)),
+  startupReady,
+]).then(() => {
   if (screen === 'splash') {
     showScreen('menu');
   }
-}, CONFIG.splashMs);
+});
 $('skipIntro').onclick = () => {
   if (screen === 'splash') {
-    showScreen('menu');
+    void startupReady.then(() => {
+      if (screen === 'splash') {
+        showScreen('menu');
+      }
+    });
   }
 };
 
@@ -1339,7 +1385,7 @@ wireAndroid({
     syncMusic();
   },
   onBack() {
-    if (adBusy) {
+    if (networkGate?.blocked || adBusy) {
       return;
     }
     if (busy) {

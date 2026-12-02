@@ -18,6 +18,8 @@ const order = [
   'src/game/showcase.js',
   'src/systems/polish.js',
   'src/systems/progression.js',
+  'src/systems/i18n.js',
+  'src/systems/shift-economy.js',
   'src/systems/save-store.js',
   'src/systems/storage.js',
   'src/systems/save-validation.js',
@@ -32,6 +34,7 @@ const order = [
   'src/platform/ad-config.js',
   'src/platform/android-ads.js',
   'src/platform/lifecycle.js',
+  'src/platform/network-gate.js',
   'src/ui/controller.js',
 ];
 

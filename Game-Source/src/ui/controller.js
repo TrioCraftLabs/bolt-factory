@@ -16,12 +16,26 @@ import { machineAssembly } from '../render/assembly.js';
 import { celebrateShipments } from '../render/shipments.js';
 import { dailyLevel, dateKey, weeklyLevel, weekKey, CHAPTERS, chapterFor } from '../game/challenges.js';
 import { efficiency, ratingTarget, recordEfficiency, totals, achievements } from '../systems/progression.js';
+import {
+  calculateWinTokens,
+  getToolRefillCost,
+  canSpendTokens,
+  spendTokens,
+  canClaimShiftCheckin,
+  claimShiftCheckin,
+  nextPrecisionCombo,
+  blitzTimeBonus,
+} from '../systems/shift-economy.js';
+import { i18n, SUPPORTED_LANGUAGES } from '../systems/i18n.js';
 import { LevelEditor } from './editor.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (n) => n.toLocaleString('en-US');
 
 let profile = ensureGuest(loadProfile());
+i18n.setLanguage(profile.language || 'en');
+let lobbyMode = profile.difficulty === 'expert' ? 'expert' : 'standard';
+let blitzTimerId = null;
 let run = restoreRun(profile);
 let screen = 'splash';
 let modal = null;
@@ -99,14 +113,121 @@ function showScreen(id) {
   }
 }
 
+function stopBlitzTimer() {
+  if (blitzTimerId !== null) {
+    clearInterval(blitzTimerId);
+    blitzTimerId = null;
+  }
+}
+
+function updateBlitzPill() {
+  const el = $('blitzTimer');
+  if (!el) return;
+  if (!run?.blitz) {
+    el.hidden = true;
+    return;
+  }
+  el.hidden = false;
+  const sec = Math.max(0, Math.ceil((run.blitzLeftMs || 0) / 1000));
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  el.textContent = `${m}:${s}`;
+  el.classList.toggle('warn', sec <= 15);
+}
+
+function startBlitzTimer() {
+  stopBlitzTimer();
+  if (!run?.blitz || run.state.status !== 'playing' || screen !== 'game' || modal || adBusy) {
+    return;
+  }
+  let lastTick = Date.now();
+  updateBlitzPill();
+  blitzTimerId = setInterval(() => {
+    if (!run?.blitz || screen !== 'game' || modal || adBusy || run.state.status !== 'playing') {
+      lastTick = Date.now();
+      return;
+    }
+    const now = Date.now();
+    run.blitzLeftMs = Math.max(0, (run.blitzLeftMs || 0) - (now - lastTick));
+    lastTick = now;
+    updateBlitzPill();
+    if (run.blitzLeftMs <= 0) {
+      stopBlitzTimer();
+      run.state = { ...run.state, status: 'lost' };
+      run.blitzTimedOut = true;
+      sound(profile, 'fail');
+      showResult(false);
+    }
+  }, 250);
+}
+
+async function shareOrderResult(scoreValue, starsCount, levelTitle) {
+  const text = `Bolt Factory: ${levelTitle} · Score ${fmt(scoreValue)} (${starsCount}/3 Stars)!`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Bolt Factory', text });
+      return true;
+    }
+  } catch {
+    // Fallback to clipboard
+  }
+  try {
+    await navigator.clipboard?.writeText(text);
+  } catch {
+    // Ignore clipboard unavailability
+  }
+  return true;
+}
+
 function refreshMenu() {
-  $('difficultySelect').value = profile.difficulty;
+  if (lobbyMode === 'expert' || lobbyMode === 'standard') {
+    $('difficultySelect').value = profile.difficulty;
+  }
   const t = totals(profile);
+  const p = parts(profile);
+  const clearsCount = Object.keys(profile.clears).length;
+  const assembled = CONFIG.machines.filter((m) => p >= m.parts).length;
+
+  $('menu').dataset.mode = lobbyMode;
+  for (const seg of document.querySelectorAll('[data-bf-mode]')) {
+    const activeMode = seg.dataset.bfMode === lobbyMode;
+    seg.classList.toggle('active', activeMode);
+    seg.setAttribute('aria-selected', String(activeMode));
+  }
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    el.textContent = i18n.t(el.dataset.i18n);
+  }
+
   $('menuAwards').textContent = `${t.stars} stars · ${t.seals} gold seals · ${t.stamps} daily stamps`;
-  $('menuBest').textContent = fmt(profile.best);
-  $('menuParts').textContent = parts(profile);
-  const count = Object.keys(profile.clears).length;
-  $('menuClears').textContent = count + ' / ' + levels.length + ' orders';
+  $('menuBest').textContent = fmt(lobbyMode === 'blitz' ? profile.blitzBest || 0 : profile.best);
+  if ($('menuTokens')) $('menuTokens').textContent = fmt(profile.tokens || 0);
+  $('menuParts').textContent = p;
+  $('menuClears').textContent = clearsCount + ' / ' + levels.length;
+  if ($('railLevelSub')) $('railLevelSub').textContent = 'Lv ' + profile.unlocked;
+  if ($('railWorkshopSub')) $('railWorkshopSub').textContent = `${assembled}/${CONFIG.machines.length}`;
+  if ($('menuAwardsShort')) $('menuAwardsShort').textContent = `${t.seals} seals`;
+
+  const todayStr = dateKey();
+  const dailyBonusReady = canClaimShiftCheckin(profile, todayStr) || !profile.daily[todayStr];
+  $('dailyBtn')?.classList.toggle('has-badge', dailyBonusReady);
+  if ($('railDailySub')) $('railDailySub').textContent = canClaimShiftCheckin(profile, todayStr) ? 'Bonus!' : profile.daily[todayStr] ? 'Stamped' : 'Ready';
+  const wkReady = !profile.weekly[weekKey()];
+  $('weeklyBtn')?.classList.toggle('has-badge', wkReady);
+  if ($('railWeeklySub')) $('railWeeklySub').textContent = wkReady ? 'New' : 'Done';
+
+  const showcaseSlot = $('lobbyShowcaseSlot');
+  if (showcaseSlot) {
+    if (assembled >= 3) {
+      showcaseSlot.innerHTML = machineSVG(2);
+    } else if (assembled >= 2) {
+      showcaseSlot.innerHTML = machineSVG(1);
+    } else if (assembled >= 1) {
+      showcaseSlot.innerHTML = machineSVG(0);
+    } else {
+      showcaseSlot.innerHTML = '<img class="logo" src="assets/images/launcher-mark.svg" alt="">';
+    }
+  }
+
   const pageStart = Math.max(0, Math.floor((profile.unlocked - 1) / 30) * 30);
   $('menuOrders').innerHTML = levels
     .slice(pageStart, pageStart + 30)
@@ -115,25 +236,45 @@ function refreshMenu() {
         `<span class="${profile.clears[l.index] ? 'done' : l.index === profile.unlocked - 1 ? 'current' : ''}">${profile.clears[l.index] ? '✓' : l.index + 1}</span>`
     )
     .join('');
-  const next = CONFIG.machines.find((m) => parts(profile) < m.parts);
+
+  const next = CONFIG.machines.find((m) => p < m.parts);
   $('menuNextMachine').textContent = next
-    ? 'Next machine: ' + next.name + ' · ' + parts(profile) + '/' + next.parts + ' parts'
-    : 'All workshop machines assembled!';
+    ? `${next.name} (${p}/${next.parts})`
+    : `All ${CONFIG.machines.length} machines ready`;
+
+  if ($('menuModeContext')) {
+    $('menuModeContext').textContent =
+      lobbyMode === 'blitz'
+        ? i18n.t('blitz_ctx', { n: profile.blitzClears || 0, best: fmt(profile.blitzBest || 0) })
+        : lobbyMode === 'expert'
+          ? i18n.t('expert_ctx')
+          : i18n.t('standard_ctx', { lv: profile.unlocked, parts: p });
+  }
+
+  const hasSavedRun = !!(run && run.state.status === 'playing' && !run.blitz);
+  const newBtn = $('newOrderBtn');
+  if (newBtn) {
+    newBtn.hidden = !hasSavedRun;
+    newBtn.textContent = i18n.t('new_order');
+  }
   $('playBtn').textContent =
-    run && run.state.status === 'playing'
-      ? 'Continue ' +
+    hasSavedRun && lobbyMode !== 'blitz'
+      ? i18n.t('continue_order') +
+        ' ' +
         (mode() === 'campaign'
-          ? 'level ' + (run.level.index + 1)
+          ? 'Lv ' + (run.level.index + 1)
           : mode() === 'daily'
-            ? 'daily order'
+            ? 'Daily'
             : mode() === 'weekly'
-              ? 'weekly order'
+              ? 'Weekly'
               : mode() === 'showcase'
-                ? 'showcase order'
-                : 'custom order')
-      : Object.keys(profile.clears).length === levels.length
-        ? 'Play again'
-        : 'Play level ' + profile.unlocked;
+                ? 'Showcase'
+                : 'Custom')
+      : lobbyMode === 'blitz'
+        ? i18n.t('mode_blitz') + ' · Lv ' + (clearsCount === levels.length ? 1 : profile.unlocked)
+        : clearsCount === levels.length
+          ? i18n.t('play')
+          : i18n.t('play') + ' Lv ' + profile.unlocked;
 }
 
 const chapterArt = [
@@ -234,6 +375,7 @@ function startOrder(level, kind = 'campaign', meta = {}) {
   }
   void networkGate?.check();
   clearTimeout(resultTimer);
+  stopBlitzTimer();
   closeModal();
   run = {
     level,
@@ -241,15 +383,23 @@ function startOrder(level, kind = 'campaign', meta = {}) {
     actions: [],
     undos: CONFIG.undos,
     hints: CONFIG.hints,
+    streak: 0,
+    comboBonus: 0,
     kind,
     difficulty: 'standard',
     ...meta,
+    ...(meta.blitz ? { blitz: true, blitzLeftMs: 90000, blitzBonus: 0, blitzTimedOut: false } : {}),
   };
   hinted = -1;
-  saveRun(run);
+  if (!run.blitz) {
+    saveRun(run);
+  }
   showScreen('game');
   renderer.build(run, hinted);
   renderHUD();
+  if (run.blitz) {
+    startBlitzTimer();
+  }
   const i = level.index;
   setNote(
     stageInfo(level, run.state)?.hint ||
@@ -275,6 +425,7 @@ function restartOrder() {
     date: run.date,
     draft: run.draft,
     difficulty: run.difficulty,
+    blitz: !!run.blitz,
   });
 }
 
@@ -294,6 +445,24 @@ let currentDaily = null;
 function refreshDaily() {
   const date = dateKey();
   $('dailyDate').textContent = date;
+  const shiftReady = canClaimShiftCheckin(profile, date);
+  const nextStreak = shiftReady ? (profile.shiftStreak || 0) + 1 : profile.shiftStreak || 0;
+  const previewCoins = Math.min(60, 25 + Math.max(0, nextStreak - 1) * 5);
+  if ($('dailyShiftStatus')) {
+    $('dailyShiftStatus').textContent = shiftReady
+      ? `Streak ${profile.shiftStreak || 0}d · Today's Factory Bonus: +${previewCoins} Tokens`
+      : i18n.t('daily_shift_done', { n: profile.shiftStreak || 1 });
+  }
+  if ($('dailyShiftClaimBtn')) {
+    $('dailyShiftClaimBtn').disabled = !shiftReady;
+    $('dailyShiftClaimBtn').textContent = shiftReady
+      ? i18n.t('daily_shift_claim', { n: previewCoins })
+      : i18n.t('daily_shift_done', { n: profile.shiftStreak || 1 });
+  }
+  if ($('dailyShiftAdBtn')) {
+    $('dailyShiftAdBtn').hidden = !(shiftReady && ads.enabled);
+    $('dailyShiftAdBtn').textContent = i18n.t('daily_shift_2x', { n: previewCoins * 2 });
+  }
   try {
     if (currentDaily?.date !== date) {
       currentDaily = { date, level: dailyLevel(date) };
@@ -401,8 +570,16 @@ function chooseLevel(i) {
 function renderHUD() {
   refreshAdHint();
   refreshGuide();
+  updateBlitzPill();
   const { level, state: s } = run;
-  $('score').textContent = fmt(s.score);
+  const totalDisplayed = s.score + (run.comboBonus || 0) + (run.blitzBonus || 0);
+  $('score').textContent = fmt(totalDisplayed);
+  const streakEl = $('streakPill');
+  if (streakEl) {
+    const st = run.streak || 0;
+    streakEl.hidden = st < 2;
+    if (st >= 2) streakEl.textContent = i18n.t('streak_label', { n: st });
+  }
   $('boltsLeft').textContent = level.screws.length - s.removed;
   $('boxesFilled').textContent = s.filled + '/' + level.queue.length;
   $('gameTitle').textContent =
@@ -459,12 +636,16 @@ function renderHUD() {
     { length: s.capacity },
     (_, j) => `<div class="socket ${j < s.tray.length ? 'filled' : ''}">${j < s.tray.length ? screwArt(s.tray[j]) : ''}</div>`
   ).join('');
-  $('undoCount').textContent = run.undos + ' left';
-  $('hintCount').textContent = run.hints + ' left';
+  const undoCost = getToolRefillCost('undo');
+  const hintCost = getToolRefillCost('hint');
+  const canBuyUndo = run.undos <= 0 && canSpendTokens(profile, undoCost);
+  const canBuyHint = run.hints <= 0 && canSpendTokens(profile, hintCost);
+  $('undoCount').textContent = run.undos > 0 ? run.undos + ' left' : `${undoCost} ${i18n.t('tokens')}`;
+  $('hintCount').textContent = run.hints > 0 ? run.hints + ' left' : `${hintCost} ${i18n.t('tokens')}`;
   $('drillCount').textContent = s.capacity === CONFIG.traySize ? '1 left' : 'Used';
   $('undoBtn').disabled =
-    run.undos <= 0 || typeof run.actions.at(-1) !== 'number' || s.status === 'won';
-  $('hintBtn').disabled = run.hints <= 0 || s.status !== 'playing';
+    (!canBuyUndo && run.undos <= 0) || typeof run.actions.at(-1) !== 'number' || s.status === 'won';
+  $('hintBtn').disabled = (!canBuyHint && run.hints <= 0) || s.status !== 'playing';
   $('drillBtn').disabled = s.capacity !== CONFIG.traySize || s.status !== 'playing';
   if (run.difficulty === 'expert') {
     for (const id of ['undoBtn', 'hintBtn', 'drillBtn']) {
@@ -528,9 +709,14 @@ async function removeBolt(id) {
     }
     run.state = n;
     run.actions.push(id);
+    const comboStep = nextPrecisionCombo(run.streak || 0, targetIndex >= 0);
+    run.streak = comboStep.streak;
+    if (comboStep.bonus > 0) {
+      run.comboBonus = (run.comboBonus || 0) + comboStep.bonus;
+    }
     hinted = -1;
     const plateMotion = renderer.refresh(run, hinted, before);
-    if (mode() === 'campaign' && n.status !== 'won' && n.score > profile.best) {
+    if (mode() === 'campaign' && !run.blitz && n.status !== 'won' && n.score > profile.best) {
       profile.best = n.score;
       saveProfile(profile);
     }
@@ -538,6 +724,7 @@ async function removeBolt(id) {
     let winFirst = false;
     let winPrev = 0;
     if (n.status === 'won') {
+      stopBlitzTimer();
       const campaign = mode() === 'campaign';
       winFirst = campaign && !profile.clears[level.index];
       winPrev = parts(profile);
@@ -547,9 +734,22 @@ async function removeBolt(id) {
         profile.best = Math.max(profile.best, n.score);
       }
       run.award = recordEfficiency(profile, run);
+      if (run.blitz) {
+        run.blitzBonus = blitzTimeBonus(run.blitzLeftMs || 0);
+        const totalBlitz = n.score + (run.comboBonus || 0) + run.blitzBonus;
+        profile.blitzBest = Math.max(profile.blitzBest || 0, totalBlitz);
+        profile.blitzClears = (profile.blitzClears || 0) + 1;
+      }
+      const starsWon = efficiency(run);
+      const earnedTokens = calculateWinTokens(starsWon, mode(), !!run.blitz);
+      run.tokensEarned = earnedTokens;
+      run.doubledTokens = false;
+      profile.tokens = (profile.tokens || 0) + earnedTokens;
       saveProfile(profile);
     }
-    saveRun(run);
+    if (!run.blitz) {
+      saveRun(run);
+    }
     // Finish the actual socket arrival before replacing a completed toolbox.
     await renderer.fly(q, lifted || from, dest);
     renderHUD();
@@ -629,12 +829,16 @@ async function removeBolt(id) {
   }
 }
 
-function undo() {
+function undo(salvageAdFree = false) {
+  const isAdSalvage = salvageAdFree === true;
+  const undoCost = getToolRefillCost('undo');
+  const hasFree = run?.undos > 0;
+  const canPay = !isAdSalvage && !hasFree && canSpendTokens(profile, undoCost);
   if (
     busy ||
     !run ||
     run.difficulty === 'expert' ||
-    run.undos <= 0 ||
+    (!hasFree && !canPay && !isAdSalvage) ||
     typeof run.actions.at(-1) !== 'number' ||
     run.state.status === 'won'
   ) {
@@ -642,19 +846,37 @@ function undo() {
   }
   clearTimeout(resultTimer);
   run.actions.pop();
-  run.undos--;
+  if (hasFree) {
+    run.undos--;
+  } else if (canPay) {
+    spendTokens(profile, undoCost);
+    saveProfile(profile);
+  }
+  run.streak = 0;
+  run.blitzTimedOut = false;
   run.state = replay(run.level, run.actions);
   closeModal();
   hinted = -1;
   renderer.build(run, hinted);
   renderHUD();
-  saveRun(run);
+  if (!run.blitz) saveRun(run);
+  else startBlitzTimer();
   sound(profile, 'tap');
   setNote('Last bolt restored. Try a different order.', 'good');
 }
 
 function hint() {
-  if (busy || !run || run.difficulty === 'expert' || modal || run.hints <= 0 || run.state.status !== 'playing') {
+  const hintCost = getToolRefillCost('hint');
+  const hasFree = run?.hints > 0;
+  const canPay = !hasFree && canSpendTokens(profile, hintCost);
+  if (
+    busy ||
+    !run ||
+    run.difficulty === 'expert' ||
+    modal ||
+    (!hasFree && !canPay) ||
+    run.state.status !== 'playing'
+  ) {
     return;
   }
   const solution = solve(run.level, run.state);
@@ -662,11 +884,16 @@ function hint() {
     setNote('No solution found from here. Try Undo or Extra slot.', 'bad');
     return;
   }
-  run.hints--;
+  if (hasFree) {
+    run.hints--;
+  } else {
+    spendTokens(profile, hintCost);
+    saveProfile(profile);
+  }
   hinted = solution[0];
   renderer.refresh(run, hinted);
   renderHUD();
-  saveRun(run);
+  if (!run.blitz) saveRun(run);
   const q = run.level.screws[hinted];
   setNote('Hint: remove the highlighted ' + CONFIG.colors[q.c].name.toLowerCase() + ' bolt.', 'good');
   sound(profile, 'tap');
@@ -715,6 +942,7 @@ function openModal(name, title, content, actions) {
     previousFocus = document.activeElement;
   }
   modal = name;
+  stopBlitzTimer();
   const d = $('dialog');
   d.replaceChildren();
   const h = document.createElement('h2');
@@ -733,6 +961,7 @@ function openModal(name, title, content, actions) {
   buttons.className = 'actions';
   for (const a of actions) {
     const b = document.createElement('button');
+    if (a.id) b.id = a.id;
     b.textContent = a.text;
     b.className = a.primary ? 'primary' : '';
     b.onclick = a.fn;
@@ -757,14 +986,22 @@ function closeModal() {
     previousFocus.focus({ preventScroll: true });
   }
   previousFocus = null;
+  if (screen === 'game' && run?.blitz && run.state.status === 'playing' && !adBusy) {
+    startBlitzTimer();
+  }
 }
 
 function home() {
   if (busy) {
     return;
   }
+  stopBlitzTimer();
   closeModal();
-  saveRun(run);
+  if (run?.blitz) {
+    run = null;
+  } else {
+    saveRun(run);
+  }
   showScreen('menu');
 }
 
@@ -828,6 +1065,31 @@ function settings(fromPause = false) {
     row.append(label, b);
     body.append(row);
   }
+
+  const langRow = document.createElement('div');
+  langRow.className = 'setting';
+  const langLbl = document.createElement('span');
+  langLbl.textContent = i18n.t('language');
+  const langSelect = document.createElement('select');
+  langSelect.id = 'langSelect';
+  langSelect.className = 'lang-select';
+  langSelect.setAttribute('aria-label', i18n.t('language'));
+  for (const l of SUPPORTED_LANGUAGES) {
+    const opt = document.createElement('option');
+    opt.value = l.code;
+    opt.textContent = l.label;
+    opt.selected = (profile.language || 'en') === l.code;
+    langSelect.append(opt);
+  }
+  langSelect.onchange = () => {
+    profile.language = langSelect.value;
+    i18n.setLanguage(profile.language);
+    saveProfile(profile);
+    refreshMenu();
+    settings(fromPause);
+  };
+  langRow.append(langLbl, langSelect);
+  body.append(langRow);
 
   if (ads.enabled) {
     const b = document.createElement('button');
@@ -906,16 +1168,23 @@ function showResult(win, newParts = 0, oldParts = 0) {
     win && newParts
       ? CONFIG.machines.filter((m) => oldParts < m.parts && parts(profile) >= m.parts)
       : [];
-  const best = campaign
-    ? profile.best
-    : daily
-      ? profile.daily[run.date]?.score || 0
-      : weekly
-        ? profile.weekly[run.date]?.score || 0
-        : s.score;
+  const totalScore = s.score + (run.comboBonus || 0) + (run.blitzBonus || 0);
+  const best = run.blitz
+    ? Math.max(profile.blitzBest || 0, totalScore)
+    : campaign
+      ? profile.best
+      : daily
+        ? profile.daily[run.date]?.score || 0
+        : weekly
+          ? profile.weekly[run.date]?.score || 0
+          : totalScore;
+  const tokensEarned = win ? run.tokensEarned || 0 : 0;
 
   const summary = win
-    ? `All bolts shipped! +${Math.max(0, CONFIG.traySize - s.peak) * CONFIG.freeSlotBonus} efficiency bonus.<br>` +
+    ? `All bolts shipped! +${Math.max(0, CONFIG.traySize - s.peak) * CONFIG.freeSlotBonus} efficiency bonus` +
+      (run.comboBonus ? ` · +${run.comboBonus} precision streak` : '') +
+      (run.blitzBonus ? ` · +${run.blitzBonus} Blitz speed bonus` : '') +
+      '.<br>' +
       (campaign
         ? newParts
           ? `+${newParts} machine parts recovered.`
@@ -931,17 +1200,20 @@ function showResult(win, newParts = 0, oldParts = 0) {
             : showcase
               ? 'Showcase result recorded. No campaign parts.'
               : 'Design validated in play. No campaign rewards.') +
+      (tokensEarned > 0 ? `<br><b>+${run.doubledTokens ? tokensEarned * 2 : tokensEarned} Precision Tokens earned!</b>` : '') +
       (award.newSeal ? '<br>Gold seal earned!' : '') +
       (campaign && run.difficulty === 'expert' ? '<br>Expert certification recorded.' : '') +
       (newMachines.length ? '<br>New machine assembled: ' + newMachines.map((m) => m.name).join(', ') + '!' : '')
-    : 'Waiting tray is full. Plan your next attempt carefully.';
+    : run.blitzTimedOut
+      ? i18n.t('blitz_timeout_body')
+      : 'Waiting tray is full. Plan your next attempt carefully.';
 
   body.innerHTML =
     `<div class="result-icon ${win ? '' : 'fail'}">${win ? '✓' : '!'}</div>` +
     (win
       ? `<div class="award-stars" aria-label="${stars} out of 3 stars">${starText(stars)}</div><p class="small rating-rule">Peak tray: ${s.peak} · Perfect target: ${ratingTarget(level)} or less, no boosters.</p>`
       : '') +
-    `<div class="stats" style="margin:10px 0"><div class="stat"><small>Score</small><strong>${fmt(s.score)}</strong></div><div class="stat"><small>${campaign ? 'Best' : daily ? 'Daily best' : weekly ? 'Weekly best' : showcase ? 'Showcase score' : 'Test score'}</small><strong>${fmt(best)}</strong></div></div>` +
+    `<div class="stats" style="margin:10px 0"><div class="stat"><small>Score</small><strong>${fmt(totalScore)}</strong></div><div class="stat"><small>${run.blitz ? i18n.t('blitz_best') : campaign ? 'Best' : daily ? 'Daily best' : weekly ? 'Weekly best' : showcase ? 'Showcase score' : 'Test score'}</small><strong>${fmt(best)}</strong></div></div>` +
     `<p class="small" style="text-align:center">${summary}</p>`;
 
   if (newMachines.length) {
@@ -955,9 +1227,38 @@ function showResult(win, newParts = 0, oldParts = 0) {
 
   let actions = [];
   if (win) {
+    if (tokensEarned > 0 && ads.enabled && !run.doubledTokens) {
+      actions.push({
+        text: i18n.t('double_win_ad', { n: tokensEarned }),
+        fn: async () => {
+          const ok = await adOperation(async () => {
+            if (!ads.ready && !(await ads.initialize())) return false;
+            return ads.request('reward', { sound: profile.music || profile.sound });
+          });
+          if (ok && run && !run.doubledTokens) {
+            run.doubledTokens = true;
+            profile.tokens = (profile.tokens || 0) + tokensEarned;
+            saveProfile(profile);
+            showResult(true, newParts, oldParts);
+          }
+        },
+      });
+    }
+    actions.push({
+      text: i18n.t('share_result'),
+      id: 'shareResultBtn',
+      fn: async () => {
+        await shareOrderResult(totalScore, stars, level.name);
+        setNote(i18n.t('share_copied'), 'good');
+      },
+    });
     if (campaign) {
-      actions = [
-        { text: level.index < levels.length - 1 ? 'Next level' : 'Play again', primary: true, fn: () => advanceCampaign(level) },
+      actions.push(
+        {
+          text: run.blitz ? 'Next Blitz' : level.index < levels.length - 1 ? 'Next level' : 'Play again',
+          primary: true,
+          fn: () => advanceCampaign(level),
+        },
         {
           text: 'Workshop',
           fn: () => {
@@ -966,10 +1267,10 @@ function showResult(win, newParts = 0, oldParts = 0) {
             showScreen('workshop');
           },
         },
-        { text: 'Replay level', fn: restartOrder },
-      ];
+        { text: 'Replay level', fn: restartOrder }
+      );
     } else {
-      actions = [
+      actions.push(
         {
           text: daily ? 'Daily orders' : weekly ? 'Weekly orders' : showcase ? 'Showcase orders' : 'Back to editor',
           primary: true,
@@ -980,12 +1281,41 @@ function showResult(win, newParts = 0, oldParts = 0) {
             showScreen(daily ? 'daily' : weekly ? 'weekly' : showcase ? 'showcase' : 'editor');
           },
         },
-        { text: 'Replay order', fn: restartOrder },
-      ];
+        { text: 'Replay order', fn: restartOrder }
+      );
     }
   } else {
-    if (run.difficulty !== 'expert' && run.undos > 0 && typeof run.actions.at(-1) === 'number') {
-      actions.push({ text: 'Undo last bolt', primary: true, fn: undo });
+    if (!run.blitzTimedOut && run.difficulty !== 'expert' && typeof run.actions.at(-1) === 'number') {
+      const salvageCost = getToolRefillCost('salvage');
+      if (run.undos > 0) {
+        actions.push({ text: 'Undo last bolt', primary: true, fn: () => undo(false) });
+      } else {
+        if (canSpendTokens(profile, salvageCost)) {
+          actions.push({
+            text: i18n.t('salvage_tokens', { n: salvageCost }),
+            primary: true,
+            fn: () => {
+              if (spendTokens(profile, salvageCost)) {
+                saveProfile(profile);
+                undo(true);
+              }
+            },
+          });
+        }
+        if (ads.enabled) {
+          actions.push({
+            text: i18n.t('salvage_ad'),
+            primary: !canSpendTokens(profile, salvageCost),
+            fn: async () => {
+              const ok = await adOperation(async () => {
+                if (!ads.ready && !(await ads.initialize())) return false;
+                return ads.request('reward', { sound: profile.music || profile.sound });
+              });
+              if (ok) undo(true);
+            },
+          });
+        }
+      }
     }
     actions.push({ text: 'Retry level', primary: actions.length === 0, fn: restartOrder });
   }
@@ -1004,7 +1334,9 @@ function showResult(win, newParts = 0, oldParts = 0) {
       ? campaign
         ? level.index === levels.length - 1
           ? 'Factory complete!'
-          : 'Order complete!'
+          : run.blitz
+            ? 'Blitz clear!'
+            : 'Order complete!'
         : daily
           ? 'Daily order complete!'
           : weekly
@@ -1012,7 +1344,9 @@ function showResult(win, newParts = 0, oldParts = 0) {
             : showcase
               ? 'Showcase complete!'
               : 'Test order complete!'
-      : 'Tray full — Game over',
+      : run.blitzTimedOut
+        ? i18n.t('blitz_timeout_title')
+        : 'Tray full — Game over',
     body,
     actions
   );
@@ -1076,17 +1410,81 @@ function refreshShowcase() {
 
 $('finishesBtn').onclick = () => showScreen('finishes');
 $('showcaseBtn').onclick = () => showScreen('showcase');
-$('playBtn').onclick = () =>
-  run && run.state.status === 'playing'
-    ? resumeLevel()
-    : startLevel(Object.keys(profile.clears).length === levels.length ? 0 : profile.unlocked - 1);
+$('tokenPill')?.addEventListener('click', () => showScreen('daily'));
+for (const seg of document.querySelectorAll('[data-bf-mode]')) {
+  seg.addEventListener('click', () => {
+    const nextMode = seg.dataset.bfMode;
+    lobbyMode = nextMode;
+    if (nextMode === 'expert' || nextMode === 'standard') {
+      profile.difficulty = nextMode;
+      saveProfile(profile);
+    }
+    refreshMenu();
+  });
+}
+$('playBtn').onclick = () => {
+  if (lobbyMode === 'blitz') {
+    const idx = Object.keys(profile.clears).length === levels.length ? 0 : profile.unlocked - 1;
+    startOrder(levels[idx], 'campaign', { difficulty: 'standard', blitz: true });
+    return;
+  }
+  if (run && run.state.status === 'playing' && !run.blitz) {
+    resumeLevel();
+  } else {
+    startLevel(Object.keys(profile.clears).length === levels.length ? 0 : profile.unlocked - 1);
+  }
+};
+$('newOrderBtn')?.addEventListener('click', () => {
+  const idx = Object.keys(profile.clears).length === levels.length ? 0 : profile.unlocked - 1;
+  const freshFn = () =>
+    lobbyMode === 'blitz'
+      ? startOrder(levels[idx], 'campaign', { difficulty: 'standard', blitz: true })
+      : startLevel(idx);
+  if (run?.state.status === 'playing' && !run.blitz) {
+    openModal('confirm', 'Start a new order?', 'Your unfinished order will be replaced.', [
+      { text: 'Start order', primary: true, fn: freshFn },
+      { text: 'Cancel', fn: closeModal },
+    ]);
+  } else {
+    freshFn();
+  }
+});
+$('dailyShiftClaimBtn')?.addEventListener('click', () => {
+  const todayStr = dateKey();
+  const res = claimShiftCheckin(profile, false, todayStr);
+  if (res.coinsAwarded > 0) {
+    saveProfile(profile);
+    sound(profile, 'box');
+    refreshDaily();
+    refreshMenu();
+  }
+});
+$('dailyShiftAdBtn')?.addEventListener('click', async () => {
+  const todayStr = dateKey();
+  if (!canClaimShiftCheckin(profile, todayStr)) return;
+  const ok = await adOperation(async () => {
+    if (!ads.ready && !(await ads.initialize())) return false;
+    return ads.request('reward', { sound: profile.music || profile.sound });
+  });
+  if (ok) {
+    const res = claimShiftCheckin(profile, true, todayStr);
+    if (res.coinsAwarded > 0) {
+      saveProfile(profile);
+      sound(profile, 'win');
+      refreshDaily();
+      refreshMenu();
+    }
+  }
+});
 $('levelsBtn').onclick = () => {
   selectedChapter = null;
   showScreen('levels');
 };
 $('difficultySelect').onchange = () => {
   profile.difficulty = $('difficultySelect').value;
+  lobbyMode = profile.difficulty;
   saveProfile(profile);
+  refreshMenu();
 };
 $('weeklyBtn').onclick = () => showScreen('weekly');
 $('weeklyPlay').onclick = () => {
@@ -1121,7 +1519,7 @@ $('settingsBtn').onclick = () => settings();
 $('profileBtn').onclick = () => showScreen('profile');
 $('helpBtn').onclick = help;
 $('pauseBtn').onclick = pause;
-$('undoBtn').onclick = undo;
+$('undoBtn').onclick = () => undo(false);
 $('hintBtn').onclick = hint;
 $('drillBtn').onclick = drill;
 document.querySelectorAll('[data-home]').forEach((b) => (b.onclick = home));
@@ -1161,7 +1559,7 @@ document.addEventListener('keydown', (e) => {
       hint();
     }
     if (e.key.toLowerCase() === 'u') {
-      undo();
+      undo(false);
     }
   }
 });
@@ -1347,6 +1745,7 @@ async function advanceCampaign(level) {
   if (run === current) {
     startOrder(levels[level.index < levels.length - 1 ? level.index + 1 : 0], 'campaign', {
       difficulty: run.difficulty || 'standard',
+      blitz: !!run.blitz,
     });
   }
 }

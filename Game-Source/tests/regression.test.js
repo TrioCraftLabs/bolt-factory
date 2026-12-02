@@ -22,7 +22,7 @@ test('Android adaptive icons are full-bleed with monochrome layer and dark splas
 test('index.html defines SVG icon sprite and replaces raw Unicode UI glyphs', () => {
   const html = read('index.html');
   assert.doesNotMatch(html, /user-scalable=no/i);
-  for (const id of ['bf-gear', 'bf-back', 'bf-pause', 'bf-undo', 'bf-hint', 'bf-slot', 'bf-check', 'bf-diamond']) {
+  for (const id of ['bf-gear', 'bf-back', 'bf-pause', 'bf-undo', 'bf-hint', 'bf-slot', 'bf-check', 'bf-diamond', 'bf-play', 'bf-bolt', 'bf-coin', 'bf-share', 'bf-star', 'bf-clock', 'bf-tools', 'bf-help']) {
     assert.ok(html.includes(`id="${id}"`), `Missing SVG symbol ${id}`);
   }
   for (const ch of ['⚙', '‹', 'Ⅱ', '↶', '◇', '＋']) {

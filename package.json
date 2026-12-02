@@ -1,0 +1,17 @@
+{
+  "name": "bolt-factory-root",
+  "version": "2.3.0",
+  "private": true,
+  "scripts": {
+    "start": "npm --prefix Game-Source start",
+    "test": "npm --prefix Game-Source test",
+    "preview": "npm --prefix Game-Source run preview",
+    "generate:levels": "npm --prefix Game-Source run generate:levels",
+    "build": "npm --prefix Game-Source run build",
+    "android:init": "npm --prefix Game-Source run android:init",
+    "android:sync": "npm --prefix Game-Source run android:sync",
+    "android:open": "npm --prefix Game-Source run android:open",
+    "android:apk": "npm --prefix Game-Source run android:apk",
+    "android:aab": "npm --prefix Game-Source run android:aab"
+  }
+}

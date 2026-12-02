@@ -40,6 +40,39 @@
       <symbol id="bf-diamond" viewBox="0 0 24 24">
         <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 4l7 8-7 8-7-8z"/>
       </symbol>
+      <symbol id="bf-play" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M7.5 5.4c0-1.1 1.2-1.8 2.2-1.2l9.5 6.1c.9.6.9 1.9 0 2.5l-9.5 6.1c-1 .6-2.2-.1-2.2-1.2V5.4z"/>
+      </symbol>
+      <symbol id="bf-bolt" viewBox="0 0 24 24">
+        <polygon fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="12 3 19.8 7.5 19.8 16.5 12 21 4.2 16.5 4.2 7.5"/>
+        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+      </symbol>
+      <symbol id="bf-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="#f3c159" stroke="#8f6315" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="5" fill="none" stroke="#fff3c7" stroke-width="1.4"/>
+      </symbol>
+      <symbol id="bf-share" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="8.4" y1="13.4" x2="15.6" y2="17.6" stroke="currentColor" stroke-width="2"/>
+        <line x1="15.6" y1="6.4" x2="8.4" y2="10.6" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="bf-star" viewBox="0 0 24 24">
+        <polygon fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7"/>
+      </symbol>
+      <symbol id="bf-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <polyline points="12 7 12 12 15.5 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="bf-tools" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </symbol>
+      <symbol id="bf-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9.6 9.4a2.6 2.6 0 0 1 4.9.9c0 1.7-2.5 2.2-2.5 3.6"/>
+        <circle cx="12" cy="17.2" r="1.1" fill="currentColor"/>
+      </symbol>
     </defs>
   </svg>
   <main class="app" id="app">
@@ -52,69 +85,78 @@
       <button id="skipIntro" class="intro-skip">Skip intro</button>
     </section>
 
-    <section id="menu" class="screen" aria-label="Main menu">
-      <header class="top">
-        <span class="brand">BF / PRECISION WORKS</span>
+    <section id="menu" class="screen bf-lobby" aria-label="Main menu" data-mode="standard">
+      <header class="top bf-top">
         <div class="top-actions">
           <button id="profileBtn" aria-label="Profile">Profile</button>
+          <button class="icon" id="helpBtn" aria-label="How to play"><svg class="ui-icon" aria-hidden="true"><use href="#bf-help"/></svg></button>
           <button class="icon" id="settingsBtn" aria-label="Settings"><svg class="ui-icon" aria-hidden="true"><use href="#bf-gear"/></svg></button>
         </div>
+        <div class="bf-wallet-group">
+          <span class="pill bf-best-pill" id="menuBestWrap"><svg class="ui-icon" aria-hidden="true"><use href="#bf-star"/></svg> <b id="menuBest">0</b></span>
+          <button class="bf-token-pill" id="tokenPill" aria-label="Precision Tokens"><svg class="ui-icon" aria-hidden="true"><use href="#bf-coin"/></svg> <b id="menuTokens">50</b></button>
+        </div>
       </header>
-      <div class="hero">
-        <div class="eyebrow">Unscrew · Sort · Rebuild</div>
-        <h1>BOLT <span>FACTORY</span></h1>
-        <p>Free the plates, sort the bolts, and build your own machines.</p>
-        <div class="logo-slot"></div>
-      </div>
-      <div class="stats">
-        <div class="stat">
-          <small>Best level score</small>
-          <strong id="menuBest">0</strong>
+
+      <section class="bf-stage" id="bfStage">
+        <div class="bf-stage-head">
+          <div class="bf-brand-pill">
+            <div class="eyebrow">PRECISION WORKS</div>
+            <h1>BOLT <span>FACTORY</span></h1>
+          </div>
+          <div class="bf-stage-chips">
+            <span class="bf-chip" id="menuClears">0 / 100</span>
+            <span class="bf-chip" id="menuPartsPill"><span id="menuParts">0</span> parts</span>
+          </div>
         </div>
-        <div class="stat">
-          <small>Parts recovered</small>
-          <strong id="menuParts">0</strong>
+
+        <div class="bf-arena">
+          <div class="bf-rail bf-rail-left">
+            <button class="bf-rail-btn" id="levelsBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-bolt"/></svg></i><b data-i18n="levels">Levels</b><small id="railLevelSub">Lv 1</small></button>
+            <button class="bf-rail-btn" id="dailyBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-clock"/></svg></i><b data-i18n="daily">Daily</b><small id="railDailySub">Ready</small></button>
+            <button class="bf-rail-btn" id="weeklyBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-star"/></svg></i><b data-i18n="weekly">Weekly</b><small id="railWeeklySub">Open</small></button>
+          </div>
+
+          <div class="bf-center-hero">
+            <div class="logo-slot bf-showcase-art" id="lobbyShowcaseSlot"></div>
+            <div class="bf-machine-badge" id="menuNextMachine"></div>
+            <div class="bf-quick-pair">
+              <button class="bf-chip-btn" id="finishesBtn"><svg class="ui-icon" aria-hidden="true"><use href="#bf-tools"/></svg> <span data-i18n="finishes">Finishes</span></button>
+              <button class="bf-chip-btn" id="editorBtn"><svg class="ui-icon" aria-hidden="true"><use href="#bf-slot"/></svg> <span data-i18n="editor">Editor</span></button>
+            </div>
+          </div>
+
+          <div class="bf-rail bf-rail-right">
+            <button class="bf-rail-btn" id="workshopBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-tools"/></svg></i><b data-i18n="workshop">Workshop</b><small id="railWorkshopSub">0/12</small></button>
+            <button class="bf-rail-btn" id="showcaseBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-diamond"/></svg></i><b data-i18n="showcase">Showcase</b><small>4 orders</small></button>
+            <button class="bf-rail-btn" id="achievementsBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-check"/></svg></i><b data-i18n="awards">Awards</b><small id="menuAwardsShort">0 seals</small></button>
+          </div>
         </div>
-      </div>
-      <div class="menu-buttons">
-        <button class="primary" id="playBtn">Play</button>
-        <div class="duo">
-          <button id="levelsBtn">Levels</button>
-          <button id="workshopBtn">Workshop</button>
+
+        <div class="bf-order-strip">
+          <div class="order-dots" id="menuOrders"></div>
         </div>
-        <div class="duo">
-          <button id="dailyBtn">Daily order</button>
-          <button id="achievementsBtn">Achievements</button>
+      </section>
+
+      <footer class="bf-dock">
+        <div class="bf-mode-pill" role="tablist" aria-label="Game mode">
+          <button class="bf-mode-seg active" data-bf-mode="standard" role="tab" aria-selected="true"><svg class="ui-icon" aria-hidden="true"><use href="#bf-play"/></svg><span data-i18n="mode_standard">STANDARD</span></button>
+          <button class="bf-mode-seg" data-bf-mode="blitz" role="tab" aria-selected="false"><svg class="ui-icon" aria-hidden="true"><use href="#bf-clock"/></svg><span data-i18n="mode_blitz">BLITZ 90s</span></button>
+          <button class="bf-mode-seg" data-bf-mode="expert" role="tab" aria-selected="false"><svg class="ui-icon" aria-hidden="true"><use href="#bf-bolt"/></svg><span data-i18n="mode_expert">EXPERT</span></button>
         </div>
-        <div class="duo">
-          <button id="weeklyBtn">Weekly order</button>
-          <button id="editorBtn">Level editor</button>
+        <div class="bf-context-bar">
+          <span id="menuModeContext" class="bf-context-txt"></span>
+          <span id="menuAwards" class="visually-hidden"></span>
         </div>
-        <div class="duo">
-          <button id="showcaseBtn">Showcase orders</button>
-          <button id="finishesBtn">Workbench finishes</button>
+        <select id="difficultySelect" hidden aria-hidden="true">
+          <option value="standard">Standard · tools available</option>
+          <option value="expert">Expert · no tools</option>
+        </select>
+        <div class="bf-cta-row">
+          <button class="primary bf-play-3d" id="playBtn">Play</button>
+          <button class="bf-sub-btn" id="newOrderBtn" hidden>New Order</button>
         </div>
-        <label class="difficulty-field">
-          Campaign difficulty
-          <select id="difficultySelect">
-            <option value="standard">Standard · tools available</option>
-            <option value="expert">Expert · no tools</option>
-          </select>
-        </label>
-        <button class="ghost" id="helpBtn">How to play</button>
-      </div>
-      <div class="menu-progress">
-        <div class="section-line">
-          <span class="small" id="menuAwards"></span>
-        </div>
-        <div class="section-line">
-          <h3>Factory progress</h3>
-          <span class="small" id="menuClears"></span>
-        </div>
-        <div class="order-dots" id="menuOrders"></div>
-        <p class="small" id="menuNextMachine"></p>
-      </div>
-      <div class="footer">OFFLINE EDITION  /  ORIGINAL INDUSTRIAL ART</div>
+      </footer>
     </section>
 
     <section id="profile" class="screen" aria-label="Player profile">
@@ -203,6 +245,16 @@
         <span class="brand">DAILY DISPATCH</span>
         <span class="pill" id="dailyDate"></span>
       </header>
+      <div class="challenge-card" id="dailyShiftCard">
+        <div class="eyebrow">Daily Factory Bonus</div>
+        <div class="bf-shift-row">
+          <span id="dailyShiftStatus" class="small">Check in every day for Precision Tokens</span>
+        </div>
+        <div class="bf-cta-row">
+          <button class="primary" id="dailyShiftClaimBtn">Claim +25 Tokens</button>
+          <button id="dailyShiftAdBtn" hidden>Ad 2x (+50)</button>
+        </div>
+      </div>
       <div class="challenge-card">
         <div class="eyebrow">A new order every local day</div>
         <h2 id="dailyName">Daily order</h2>
@@ -330,7 +382,11 @@
     <section id="game" class="screen" aria-label="Gameplay">
       <header class="top game-top">
         <span class="brand">BOLT FACTORY</span>
-        <span class="pill" id="bestPill">BEST 0</span>
+        <div class="bf-hud-pills">
+          <span class="pill" id="blitzTimer" hidden>01:30</span>
+          <span class="pill streak-pill" id="streakPill" hidden>STREAK x2</span>
+          <span class="pill" id="bestPill">BEST 0</span>
+        </div>
         <button class="icon" id="pauseBtn" aria-label="Pause"><svg class="ui-icon" aria-hidden="true"><use href="#bf-pause"/></svg></button>
       </header>
       <div class="hud">

@@ -3,8 +3,9 @@ import { cleanPolish } from './polish.js';
 import { showcaseLevel } from '../game/showcase.js';
 import { CONFIG } from '../config.js';
 import { levels, initialModel, applyRemoval } from '../game/model.js';
-import { dailyLevel, weeklyLevel, validateDraft, cleanDraft } from '../game/challenges.js';
+import { dailyLevel, weeklyLevel, validateDraft, cleanDraft, validDate } from '../game/challenges.js';
 import { cleanProgress } from './progression.js';
+import { SUPPORTED_LANGUAGES } from './i18n.js';
 
 function validGuestId(id) {
   return typeof id === 'string' && /^BF-[0-9A-F]{32}$/.test(id);
@@ -33,6 +34,12 @@ function sanitizeProfile(v) {
     expert: {},
     difficulty: 'standard',
     ...cleanPolish(null, {}),
+    tokens: 50,
+    blitzBest: 0,
+    blitzClears: 0,
+    dailyClaimDate: '',
+    shiftStreak: 0,
+    language: 'en',
     sound: true,
     music: true,
     vibration: true,
@@ -52,6 +59,7 @@ function sanitizeProfile(v) {
     while (unlocked < levels.length && clears[unlocked - 1]) {
       unlocked++;
     }
+    const langCodes = SUPPORTED_LANGUAGES.map((l) => l.code);
     return {
       ...(validGuestId(v.guestId) ? { guestId: v.guestId } : {}),
       best: Math.max(0, ...Object.values(clears), Number.isSafeInteger(v.best) ? v.best : 0),
@@ -60,6 +68,12 @@ function sanitizeProfile(v) {
       ...cleanProgress(v, clears),
       ...cleanPolish(v, clears),
       difficulty: v.difficulty === 'expert' ? 'expert' : 'standard',
+      tokens: Number.isSafeInteger(v.tokens) && v.tokens >= 0 ? v.tokens : 50,
+      blitzBest: Number.isSafeInteger(v.blitzBest) && v.blitzBest >= 0 ? v.blitzBest : 0,
+      blitzClears: Number.isSafeInteger(v.blitzClears) && v.blitzClears >= 0 ? v.blitzClears : 0,
+      dailyClaimDate: validDate(v.dailyClaimDate) ? v.dailyClaimDate : '',
+      shiftStreak: Number.isSafeInteger(v.shiftStreak) && v.shiftStreak >= 0 ? v.shiftStreak : 0,
+      language: langCodes.includes(v.language) ? v.language : 'en',
       sound: v.sound !== false,
       music: v.music !== false,
       vibration: v.vibration !== false,

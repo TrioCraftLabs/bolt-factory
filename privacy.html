@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1c232c">
+  <title>Bolt Factory — Privacy notice</title>
+  <style>
+    body {
+      max-width: 680px;
+      margin: 24px auto;
+      padding: 16px;
+      font: 15.5px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(ellipse at 50% 0, #323c47, #111820 75%);
+      color: #e7edf4;
+    }
+    main {
+      background: #202a34;
+      border: 1px solid #47525f;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35);
+    }
+    h1 { margin: 0 0 12px; font-size: 24px; color: #f6c566; }
+    h2 { margin: 18px 0 8px; font-size: 17px; color: #f0f2f4; }
+    p { margin: 0 0 12px; color: #c5d0db; }
+    a { color: #f4ca78; font-weight: 700; }
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 20px;
+      margin-top: 8px;
+      border-radius: 10px;
+      background: linear-gradient(#f9d07d, #d99d39);
+      color: #25231e;
+      text-decoration: none;
+      font-weight: 800;
+      box-shadow: 0 4px 0 #825516;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bolt Factory — Privacy notice</h1>
+    <p>Development build, v2.2.0. This is a draft notice; the publisher must supply its legal identity, contact details and verified SDK data practices before distribution.</p>
+
+    <h2>Local data</h2>
+    <p>A randomly generated guest player ID, progress, preferences, unfinished orders and editor drafts are stored locally. The guest ID is shown in Profile; it is not a login credential. Android uses a derived key from the app-scoped Android ID (SSAID) only for local save binding; it is not included in system-backup snapshots or sent by the game to an operator server. The portable snapshot may be backed up or transferred by Android when your system settings permit. The guest ID is included in the automatic system-backup snapshot. No remote guest account or sign-in is created. Manual JSON import and export are not available. The game has no operator-run gameplay-save server.</p>
+
+    <h2>Android advertising</h2>
+    <p>The Android test build includes Google Mobile Ads and User Messaging Platform. The SDK may process IP addresses, device identifiers, diagnostics, ad interactions and consent information. The default configuration uses Google test ads, not monetized ads. No ad is requested unless UMP permits requests. Optional rewarded hints and limited interstitials can be shown. Settings includes ad privacy options where available. The browser edition does not request ads.</p>
+    <p>Read <a href="https://policies.google.com/privacy">Google’s privacy policy</a> and <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure">Google Mobile Ads data disclosure information</a>.</p>
+
+    <h2>Data control</h2>
+    <p>Clearing app data or uninstalling can remove your guest profile and progress unless Android restores a previous eligible backup. You can remove local game progress by clearing app data or uninstalling. Android system backups may remain; manage them separately through Android backup settings. Files exported by earlier versions are outside the game and can be deleted separately. Consent and advertising choices are available through the applicable privacy options. The publisher must specify any additional data processing and retention before publication.</p>
+    <p><a class="back-btn" href="index.html">Return to game</a></p>
+  </main>
+</body>
+</html>

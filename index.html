@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#1c232c">
+  <meta name="color-scheme" content="dark">
+  <title>Bolt Factory — Screw Puzzle</title>
+  <link rel="icon" href="assets/images/launcher-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <!-- Precision industrial SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <defs>
+      <symbol id="bf-gear" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M10.35 5.82 L10.63 2.75 L13.37 2.75 L13.65 5.82 L15.2 6.46 L17.56 4.49 L19.51 6.44 L17.54 8.8 L18.18 10.35 L21.25 10.63 L21.25 13.37 L18.18 13.65 L17.54 15.2 L19.51 17.56 L17.56 19.51 L15.2 17.54 L13.65 18.18 L13.37 21.25 L10.63 21.25 L10.35 18.18 L8.8 17.54 L6.44 19.51 L4.49 17.56 L6.46 15.2 L5.82 13.65 L2.75 13.37 L2.75 10.63 L5.82 10.35 L6.46 8.8 L4.49 6.44 L6.44 4.49 L8.8 6.46 Z"/>
+      </symbol>
+      <symbol id="bf-back" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M15 5.5L8.5 12 15 18.5"/>
+      </symbol>
+      <symbol id="bf-pause" viewBox="0 0 24 24">
+        <rect x="6" y="4.5" width="4.4" height="15" rx="1.8" fill="currentColor"/>
+        <rect x="13.6" y="4.5" width="4.4" height="15" rx="1.8" fill="currentColor"/>
+      </symbol>
+      <symbol id="bf-undo" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>
+      </symbol>
+      <symbol id="bf-hint" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3.2l7.8 8.8L12 20.8 4.2 12 12 3.2z"/>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="bf-slot" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/>
+      </symbol>
+      <symbol id="bf-check" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5.5 12.5l4.2 4.2 8.8-9.2"/>
+      </symbol>
+      <symbol id="bf-diamond" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 4l7 8-7 8-7-8z"/>
+      </symbol>
+      <symbol id="bf-play" viewBox="0 0 24 24">
+        <path fill="currentColor" d="M7.5 5.4c0-1.1 1.2-1.8 2.2-1.2l9.5 6.1c.9.6.9 1.9 0 2.5l-9.5 6.1c-1 .6-2.2-.1-2.2-1.2V5.4z"/>
+      </symbol>
+      <symbol id="bf-bolt" viewBox="0 0 24 24">
+        <polygon fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="12 3 19.8 7.5 19.8 16.5 12 21 4.2 16.5 4.2 7.5"/>
+        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+      </symbol>
+      <symbol id="bf-coin" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="#f3c159" stroke="#8f6315" stroke-width="1.8"/>
+        <circle cx="12" cy="12" r="5" fill="none" stroke="#fff3c7" stroke-width="1.4"/>
+      </symbol>
+      <symbol id="bf-share" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <line x1="8.4" y1="13.4" x2="15.6" y2="17.6" stroke="currentColor" stroke-width="2"/>
+        <line x1="15.6" y1="6.4" x2="8.4" y2="10.6" stroke="currentColor" stroke-width="2"/>
+      </symbol>
+      <symbol id="bf-star" viewBox="0 0 24 24">
+        <polygon fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="12 3.2 14.7 8.7 20.8 9.6 16.4 13.9 17.4 20 12 17.1 6.6 20 7.6 13.9 3.2 9.6 9.3 8.7"/>
+      </symbol>
+      <symbol id="bf-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <polyline points="12 7 12 12 15.5 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="bf-tools" viewBox="0 0 24 24">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+      </symbol>
+      <symbol id="bf-help" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M9.6 9.4a2.6 2.6 0 0 1 4.9.9c0 1.7-2.5 2.2-2.5 3.6"/>
+        <circle cx="12" cy="17.2" r="1.1" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+  <main class="app" id="app">
+    <section id="splash" class="screen splash active" aria-label="Loading">
+      <div class="intro-label">PRECISION WORKS / SYSTEM START</div>
+      <div class="logo-slot intro-mark"></div>
+      <h2>Bolt Factory</h2>
+      <p class="small intro-status">Inspecting the workbench…</p>
+      <div class="loading"></div>
+      <button id="skipIntro" class="intro-skip">Skip intro</button>
+    </section>
+
+    <section id="menu" class="screen bf-lobby" aria-label="Main menu" data-mode="standard">
+      <header class="top bf-top">
+        <div class="top-actions">
+          <button id="profileBtn" aria-label="Profile" data-i18n="profile">Profile</button>
+          <button class="icon" id="helpBtn" aria-label="How to play"><svg class="ui-icon" aria-hidden="true"><use href="#bf-help"/></svg></button>
+          <button class="icon" id="settingsBtn" aria-label="Settings"><svg class="ui-icon" aria-hidden="true"><use href="#bf-gear"/></svg></button>
+        </div>
+        <div class="bf-wallet-group">
+          <span class="pill bf-best-pill" id="menuBestWrap"><svg class="ui-icon" aria-hidden="true"><use href="#bf-star"/></svg> <b id="menuBest">0</b></span>
+          <button class="bf-token-pill" id="tokenPill" aria-label="Precision Tokens"><svg class="ui-icon" aria-hidden="true"><use href="#bf-coin"/></svg> <b id="menuTokens">50</b></button>
+        </div>
+      </header>
+
+      <section class="bf-stage" id="bfStage">
+        <div class="bf-stage-head">
+          <div class="bf-brand-pill">
+            <div class="eyebrow" data-i18n="precision_works">PRECISION WORKS</div>
+            <h1 data-i18n="app_title">BOLT <span>FACTORY</span></h1>
+          </div>
+          <div class="bf-stage-chips">
+            <span class="bf-chip" id="menuClears">0 / 100</span>
+            <span class="bf-chip" id="menuPartsPill"><span id="menuParts">0</span> <span data-i18n="parts_word">parts</span></span>
+          </div>
+        </div>
+
+        <div class="bf-arena">
+          <div class="bf-rail bf-rail-left">
+            <button class="bf-rail-btn" id="levelsBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-bolt"/></svg></i><b data-i18n="levels">Levels</b><small id="railLevelSub">Lv 1</small></button>
+            <button class="bf-rail-btn" id="dailyBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-clock"/></svg></i><b data-i18n="daily">Daily</b><small id="railDailySub">Ready</small></button>
+            <button class="bf-rail-btn" id="weeklyBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-star"/></svg></i><b data-i18n="weekly">Weekly</b><small id="railWeeklySub">Open</small></button>
+          </div>
+
+          <div class="bf-center-hero">
+            <div class="logo-slot bf-showcase-art" id="lobbyShowcaseSlot"></div>
+            <div class="bf-machine-badge" id="menuNextMachine"></div>
+            <div class="bf-quick-pair">
+              <button class="bf-chip-btn" id="finishesBtn"><svg class="ui-icon" aria-hidden="true"><use href="#bf-tools"/></svg> <span data-i18n="finishes">Finishes</span></button>
+              <button class="bf-chip-btn" id="editorBtn"><svg class="ui-icon" aria-hidden="true"><use href="#bf-slot"/></svg> <span data-i18n="editor">Editor</span></button>
+            </div>
+          </div>
+
+          <div class="bf-rail bf-rail-right">
+            <button class="bf-rail-btn" id="workshopBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-tools"/></svg></i><b data-i18n="workshop">Workshop</b><small id="railWorkshopSub">0/12</small></button>
+            <button class="bf-rail-btn" id="showcaseBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-diamond"/></svg></i><b data-i18n="showcase">Showcase</b><small data-i18n="orders_count">4 orders</small></button>
+            <button class="bf-rail-btn" id="achievementsBtn"><i><svg class="ui-icon" aria-hidden="true"><use href="#bf-check"/></svg></i><b data-i18n="awards">Awards</b><small id="menuAwardsShort">0 seals</small></button>
+          </div>
+        </div>
+
+        <div class="bf-order-strip">
+          <div class="order-dots" id="menuOrders"></div>
+        </div>
+      </section>
+
+      <footer class="bf-dock">
+        <div class="bf-mode-pill" role="tablist" aria-label="Game mode">
+          <button class="bf-mode-seg active" data-bf-mode="standard" role="tab" aria-selected="true"><svg class="ui-icon" aria-hidden="true"><use href="#bf-play"/></svg><span data-i18n="mode_standard">STANDARD</span></button>
+          <button class="bf-mode-seg" data-bf-mode="blitz" role="tab" aria-selected="false"><svg class="ui-icon" aria-hidden="true"><use href="#bf-clock"/></svg><span data-i18n="mode_blitz">BLITZ 90s</span></button>
+          <button class="bf-mode-seg" data-bf-mode="expert" role="tab" aria-selected="false"><svg class="ui-icon" aria-hidden="true"><use href="#bf-bolt"/></svg><span data-i18n="mode_expert">EXPERT</span></button>
+        </div>
+        <div class="bf-context-bar">
+          <span id="menuModeContext" class="bf-context-txt"></span>
+          <span id="menuAwards" class="visually-hidden"></span>
+        </div>
+        <select id="difficultySelect" hidden aria-hidden="true">
+          <option value="standard">Standard · tools available</option>
+          <option value="expert">Expert · no tools</option>
+        </select>
+        <div class="bf-cta-row">
+          <button class="primary bf-play-3d" id="playBtn">Play</button>
+          <button class="bf-sub-btn" id="newOrderBtn" hidden>New Order</button>
+        </div>
+      </footer>
+    </section>
+
+    <section id="profile" class="screen" aria-label="Player profile">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_profile">PERSONNEL / PROFILE</span>
+        <span class="pill">GUEST</span>
+      </header>
+      <div class="guest-card">
+        <div class="guest-mark" aria-hidden="true">
+          <svg viewBox="0 0 72 72">
+            <path d="M36 3 65 20v32L36 69 7 52V20Z" fill="#202a34" stroke="#d6ac62" stroke-width="2"/>
+            <circle cx="36" cy="26" r="11" fill="#e2c18b"/>
+            <path d="M15 52q2-18 21-18t21 18v5H15Z" fill="#a2b2be" stroke="#111a23" stroke-width="2"/>
+          </svg>
+        </div>
+        <div class="eyebrow">LOCAL OPERATOR</div>
+        <h2 id="guestName">Guest</h2>
+        <p class="small">Created automatically · No sign-in required</p>
+        <div class="guest-id">
+          <span class="small">Player ID</span>
+          <code id="guestId"></code>
+        </div>
+      </div>
+      <div class="guest-stats">
+        <div class="stat">
+          <small data-i18n="campaign_cleared_lbl">Campaign cleared</small>
+          <strong id="guestClears">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="best_score_lbl">Best score</small>
+          <strong id="guestBest">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="parts_recovered_lbl">Parts recovered</small>
+          <strong id="guestParts">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="efficiency_stars_lbl">Efficiency stars</small>
+          <strong id="guestStars">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="machines_assembled_lbl">Machines assembled</small>
+          <strong id="guestMachines">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="expert_orders_lbl">Expert orders</small>
+          <strong id="guestExpert">0</strong>
+        </div>
+      </div>
+      <div class="guest-save">
+        <h3>Automatic saving</h3>
+        <p class="small" id="guestSaveStatus" role="status"></p>
+        <p class="small">Your player ID is a local profile label, not a recovery code. A new phone can recover progress only if Android system backup or device transfer restores the saved data.</p>
+      </div>
+      <button class="primary" data-home data-i18n="back_to_factory">Back to factory</button>
+    </section>
+
+    <section id="levels" class="screen" aria-label="Level select">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_levels">SELECT LEVEL</span>
+        <span id="levelProgress" class="pill"></span>
+      </header>
+      <h2 data-i18n="levels_heading">Factory orders</h2>
+      <p class="small">Complete an order to unlock the next.</p>
+      <div class="chapter-nav" id="chapterNav"></div>
+      <div id="chapterCard" class="chapter-card"></div>
+      <div class="level-grid" id="levelGrid"></div>
+    </section>
+
+    <section id="workshop" class="screen" aria-label="Workshop">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_workshop">WORKSHOP</span>
+        <span class="pill" id="partsPill"></span>
+      </header>
+      <h2 data-i18n="workshop_heading">Build your machines</h2>
+      <p class="small">Every first-time level clear recovers its plates as permanent parts. Machines assemble automatically when you collect enough.</p>
+      <div id="machineList" style="display:grid;gap:10px"></div>
+    </section>
+
+    <section id="daily" class="screen" aria-label="Daily factory order">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_daily">DAILY DISPATCH</span>
+        <span class="pill" id="dailyDate"></span>
+      </header>
+      <div class="challenge-card" id="dailyShiftCard">
+        <div class="eyebrow" data-i18n="daily_bonus_eyebrow">Daily Factory Bonus</div>
+        <div class="bf-shift-row">
+          <span id="dailyShiftStatus" class="small">Check in every day for Precision Tokens</span>
+        </div>
+        <div class="bf-cta-row">
+          <button class="primary" id="dailyShiftClaimBtn">Claim +25 Tokens</button>
+          <button id="dailyShiftAdBtn" hidden>Ad 2x (+50)</button>
+        </div>
+      </div>
+      <div class="challenge-card">
+        <div class="eyebrow">A new order every local day</div>
+        <h2 id="dailyName">Daily order</h2>
+        <p class="small" id="dailyDetails"></p>
+        <div class="award-stars" id="dailyStars"></div>
+        <p class="small" id="dailyReward"></p>
+        <button class="primary" id="dailyPlay">Start daily order</button>
+      </div>
+      <p class="small">Earn one permanent dispatch stamp per date. A perfect clear earns a gold seal. Daily orders never alter your campaign unlocks or parts.</p>
+    </section>
+
+    <section id="weekly" class="screen" aria-label="Weekly factory order">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_weekly">WEEKLY DISPATCH</span>
+        <span class="pill" id="weeklyDate"></span>
+      </header>
+      <div class="challenge-card">
+        <div class="eyebrow">New order every Monday</div>
+        <h2 id="weeklyName"></h2>
+        <p class="small" id="weeklyDetails"></p>
+        <div class="award-stars" id="weeklyStars"></div>
+        <p id="weeklyReward" class="small"></p>
+        <button class="primary" id="weeklyPlay">Start weekly order</button>
+      </div>
+      <p class="small">Earn one weekly certificate per week. Replays improve your score and rating without duplicating certificates. No campaign parts or unlocks.</p>
+    </section>
+
+    <section id="achievements" class="screen" aria-label="Achievements">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_awards">QUALITY CERTIFICATES</span>
+      </header>
+      <h2 data-i18n="awards_heading">Factory achievements</h2>
+      <div class="stats">
+        <div class="stat">
+          <small data-i18n="gold_seals_lbl">Gold seals</small>
+          <strong id="sealCount">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="daily_stamps_lbl">Daily stamps</small>
+          <strong id="stampCount">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="weekly_certs_lbl">Weekly certificates</small>
+          <strong id="weeklyCount">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="expert_clears_lbl">Expert clears</small>
+          <strong id="expertCount">0</strong>
+        </div>
+      </div>
+      <p class="small">A gold seal is awarded once per perfect campaign level or daily date. Replay to improve your rating, not duplicate rewards.</p>
+      <div id="achievementList"></div>
+    </section>
+
+    <section id="editor" class="screen" aria-label="Mechanical level editor">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_editor">DESIGN BENCH</span>
+        <span id="editorCount" class="pill"></span>
+      </header>
+      <h2 data-i18n="editor_heading">Build a work order</h2>
+      <p class="small">Drag a plate to position it, or edit its values below. Plates stack from bottom to top. The toolbox sequence is independent of plate selection.</p>
+      <div class="editor-bench">
+        <svg id="editorBoard" viewBox="0 0 360 332" aria-label="Visual plate layout"></svg>
+      </div>
+      <div class="editor-fields">
+        <label>Selected layer<select id="editorPlate"></select></label>
+        <label>Profile<select id="editorShape"></select></label>
+        <label>X<input id="editorX" type="number" min="8" max="352" step="1"></label>
+        <label>Y<input id="editorY" type="number" min="8" max="324" step="1"></label>
+        <label>Length<input id="editorWidth" type="number" min="108" max="300" step="1"></label>
+        <label>Width<input id="editorHeight" type="number" min="48" max="180" step="1"></label>
+        <label>Angle<input id="editorAngle" type="number" min="-180" max="180" step="1"></label>
+        <label>Toolbox at this sequence position<select id="editorColor"></select></label>
+        <label>
+          Target storage pressure
+          <select id="editorPressure">
+            <option>0</option>
+            <option>1</option>
+            <option>2</option>
+            <option>3</option>
+            <option>4</option>
+          </select>
+        </label>
+        <label class="editor-check"><input type="checkbox" id="editorChain"> Sequential retaining locks</label>
+      </div>
+      <div class="duo">
+        <button id="editorAdd">Add plate</button>
+        <button id="editorRemove">Remove plate</button>
+      </div>
+      <p id="editorStatus" class="small" role="status">Validate your layout before testing.</p>
+      <div class="duo">
+        <button id="editorValidate">Validate</button>
+        <button class="primary" id="editorPlay">Test play</button>
+      </div>
+      <div class="duo">
+        <button id="editorSave">Save draft</button>
+        <button id="editorReset">Reset draft</button>
+      </div>
+      <p class="small">Custom test orders do not award campaign parts, ratings or daily stamps. One local draft; up to 10 plates.</p>
+    </section>
+
+    <section id="showcase" class="screen" aria-label="Showcase orders">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_showcase">PRECISION SHOWCASE</span>
+      </header>
+      <h2 data-i18n="showcase_heading">Handcrafted machinery</h2>
+      <p class="small">Four individually designed service puzzles. Earn separate star ratings without changing campaign progress.</p>
+      <div id="showcaseList"></div>
+    </section>
+
+    <section id="finishes" class="screen" aria-label="Workbench finishes">
+      <header class="top">
+        <button class="icon" data-home aria-label="Home"><svg class="ui-icon" aria-hidden="true"><use href="#bf-back"/></svg></button>
+        <span class="brand" data-i18n="brand_finishes">FINISH LIBRARY</span>
+      </header>
+      <h2 data-i18n="finishes_heading">Make the bench yours</h2>
+      <p class="small">Unlock cosmetic finishes by completing campaign orders. They never change puzzle rules.</p>
+      <div id="finishList"></div>
+    </section>
+
+    <section id="game" class="screen" aria-label="Gameplay">
+      <header class="top game-top">
+        <span class="brand" data-i18n="app_title">BOLT FACTORY</span>
+        <div class="bf-hud-pills">
+          <span class="pill" id="blitzTimer" hidden>01:30</span>
+          <span class="pill streak-pill" id="streakPill" hidden>STREAK x2</span>
+          <span class="pill" id="bestPill">BEST 0</span>
+        </div>
+        <button class="icon" id="pauseBtn" aria-label="Pause"><svg class="ui-icon" aria-hidden="true"><use href="#bf-pause"/></svg></button>
+      </header>
+      <div class="hud">
+        <div class="stat">
+          <small data-i18n="score_hdr">Score</small>
+          <strong id="score">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="bolts_left_hdr">Bolts left</small>
+          <strong id="boltsLeft">0</strong>
+        </div>
+        <div class="stat">
+          <small data-i18n="boxes_filled_hdr">Boxes filled</small>
+          <strong id="boxesFilled">0/0</strong>
+        </div>
+      </div>
+      <div class="game-title">
+        <h2 id="gameTitle">Level 01</h2>
+        <div class="order-title-meta">
+          <span class="small" id="levelName"></span>
+          <span class="small perfect-target" id="perfectTarget"></span>
+        </div>
+      </div>
+      <div class="box-section">
+        <div class="section-line">
+          <span class="eyebrow" data-i18n="shipping_toolboxes">Shipping toolboxes</span>
+          <span class="small" data-i18n="match_3_bolts">Match 3 bolts</span>
+        </div>
+        <div class="boxes" id="boxes"></div>
+        <div class="queue" id="queue"></div>
+      </div>
+      <div class="tray" id="tray">
+        <div>
+          <span class="eyebrow" data-i18n="waiting_tray">Waiting tray</span>
+          <div class="tray-count" id="trayCount">0/5</div>
+        </div>
+        <div class="slots" id="traySlots"></div>
+      </div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board-caption">
+          <span id="benchLabel" data-i18n="disassembly_bench">DISASSEMBLY BENCH</span>
+          <span id="plateCount">0 plates</span>
+        </div>
+        <svg id="board" class="board" viewBox="0 0 360 332" role="group" aria-label="Layered metal plates and screws"></svg>
+      </div>
+      <div class="tools">
+        <button id="undoBtn"><b><svg class="ui-icon" aria-hidden="true"><use href="#bf-undo"/></svg></b> <span data-i18n="undo_btn_lbl">Undo</span> <small id="undoCount">2 left</small></button>
+        <button id="hintBtn"><b><svg class="ui-icon" aria-hidden="true"><use href="#bf-hint"/></svg></b> <span data-i18n="hint_btn_lbl">Hint</span> <small id="hintCount">3 left</small></button>
+        <button id="drillBtn"><b><svg class="ui-icon" aria-hidden="true"><use href="#bf-slot"/></svg></b> <span data-i18n="extra_slot_btn_lbl">Extra slot</span> <small id="drillCount">1 left</small></button>
+      </div>
+      <button id="adHintBtn" hidden data-i18n="watch_ad_hint">Watch ad · Get one hint</button>
+      <div id="trainingTip" class="training-tip" hidden></div>
+      <div class="note" id="note" role="status" aria-live="polite">Tap an exposed screw. Sort by color or symbol.</div>
+    </section>
+  </main>
+
+  <div id="adWait" hidden tabindex="-1" role="status" aria-live="polite">Preparing advertisement or privacy options…</div>
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="dialog" id="dialog"></div>
+  </div>
+  <audio id="workshopMusic" preload="none" loop aria-hidden="true">
+    <source src="assets/audio/precision-loop.ogg" type="audio/ogg">
+    <source src="assets/audio/precision-loop.mp3" type="audio/mpeg">
+  </audio>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

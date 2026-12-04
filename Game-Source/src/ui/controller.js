@@ -66,6 +66,17 @@ renderer.finish = () => selectedBench(profile);
 
 applyPreferences();
 
+function applyI18nDOM() {
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    if (el.dataset.i18n === 'app_title' && el.tagName === 'H1' && i18n.getLanguage() === 'en') {
+      el.innerHTML = 'BOLT <span>FACTORY</span>';
+    } else {
+      el.textContent = i18n.t(el.dataset.i18n);
+    }
+  }
+}
+applyI18nDOM();
+
 function applyPreferences() {
   document.documentElement.classList.toggle('high-contrast', profile.highContrast);
 }
@@ -194,9 +205,7 @@ function refreshMenu() {
     seg.classList.toggle('active', activeMode);
     seg.setAttribute('aria-selected', String(activeMode));
   }
-  for (const el of document.querySelectorAll('[data-i18n]')) {
-    el.textContent = i18n.t(el.dataset.i18n);
-  }
+  applyI18nDOM();
 
   $('menuAwards').textContent = `${t.stars} stars · ${t.seals} gold seals · ${t.stamps} daily stamps`;
   $('menuBest').textContent = fmt(lobbyMode === 'blitz' ? profile.blitzBest || 0 : profile.best);
@@ -205,15 +214,21 @@ function refreshMenu() {
   $('menuClears').textContent = clearsCount + ' / ' + levels.length;
   if ($('railLevelSub')) $('railLevelSub').textContent = 'Lv ' + profile.unlocked;
   if ($('railWorkshopSub')) $('railWorkshopSub').textContent = `${assembled}/${CONFIG.machines.length}`;
-  if ($('menuAwardsShort')) $('menuAwardsShort').textContent = `${t.seals} seals`;
+  if ($('menuAwardsShort')) $('menuAwardsShort').textContent = i18n.t('seals_short', { n: t.seals });
 
   const todayStr = dateKey();
   const dailyBonusReady = canClaimShiftCheckin(profile, todayStr) || !profile.daily[todayStr];
   $('dailyBtn')?.classList.toggle('has-badge', dailyBonusReady);
-  if ($('railDailySub')) $('railDailySub').textContent = canClaimShiftCheckin(profile, todayStr) ? 'Bonus!' : profile.daily[todayStr] ? 'Stamped' : 'Ready';
+  if ($('railDailySub')) {
+    $('railDailySub').textContent = canClaimShiftCheckin(profile, todayStr)
+      ? i18n.t('daily_bonus')
+      : profile.daily[todayStr]
+        ? i18n.t('daily_stamped')
+        : i18n.t('daily_ready');
+  }
   const wkReady = !profile.weekly[weekKey()];
   $('weeklyBtn')?.classList.toggle('has-badge', wkReady);
-  if ($('railWeeklySub')) $('railWeeklySub').textContent = wkReady ? 'New' : 'Done';
+  if ($('railWeeklySub')) $('railWeeklySub').textContent = wkReady ? i18n.t('weekly_new') : i18n.t('weekly_done');
 
   const showcaseSlot = $('lobbyShowcaseSlot');
   if (showcaseSlot) {
@@ -240,7 +255,7 @@ function refreshMenu() {
   const next = CONFIG.machines.find((m) => p < m.parts);
   $('menuNextMachine').textContent = next
     ? `${next.name} (${p}/${next.parts})`
-    : `All ${CONFIG.machines.length} machines ready`;
+    : i18n.t('all_machines_ready', { n: CONFIG.machines.length });
 
   if ($('menuModeContext')) {
     $('menuModeContext').textContent =
@@ -254,7 +269,7 @@ function refreshMenu() {
   const hasSavedRun = !!(run && run.state.status === 'playing' && !run.blitz);
   const newBtn = $('newOrderBtn');
   if (newBtn) {
-    newBtn.hidden = !hasSavedRun;
+    newBtn.hidden = !hasSavedRun || lobbyMode === 'blitz';
     newBtn.textContent = i18n.t('new_order');
   }
   $('playBtn').textContent =
@@ -264,17 +279,17 @@ function refreshMenu() {
         (mode() === 'campaign'
           ? 'Lv ' + (run.level.index + 1)
           : mode() === 'daily'
-            ? 'Daily'
+            ? i18n.t('daily')
             : mode() === 'weekly'
-              ? 'Weekly'
+              ? i18n.t('weekly')
               : mode() === 'showcase'
-                ? 'Showcase'
-                : 'Custom')
+                ? i18n.t('showcase')
+                : i18n.t('test_order_title'))
       : lobbyMode === 'blitz'
         ? i18n.t('mode_blitz') + ' · Lv ' + (clearsCount === levels.length ? 1 : profile.unlocked)
         : clearsCount === levels.length
           ? i18n.t('play')
-          : i18n.t('play') + ' Lv ' + profile.unlocked;
+          : i18n.t('play_lv', { lv: profile.unlocked });
 }
 
 const chapterArt = [
@@ -333,7 +348,7 @@ function refreshLevels() {
 
 function refreshWorkshop() {
   const p = parts(profile);
-  $('partsPill').textContent = p + ' parts';
+  $('partsPill').textContent = i18n.t('parts_count', { n: p });
   $('machineList').innerHTML = CONFIG.machines
     .map(
       (m, i) =>
@@ -373,7 +388,7 @@ function startOrder(level, kind = 'campaign', meta = {}) {
   if (busy || networkGate?.blocked) {
     return;
   }
-  void networkGate?.check();
+  void networkGate?.check({ maxAgeMs: 15000 });
   clearTimeout(resultTimer);
   stopBlitzTimer();
   closeModal();
@@ -431,9 +446,9 @@ function restartOrder() {
 
 function chooseSpecial(kind, level, meta) {
   if (run?.state.status === 'playing') {
-    openModal('confirm', 'Start a new order?', 'Your unfinished order will be replaced.', [
-      { text: 'Start order', primary: true, fn: () => startOrder(level, kind, meta) },
-      { text: 'Cancel', fn: closeModal },
+    openModal('confirm', i18n.t('start_new_order_q'), i18n.t('unfinished_order_replaced'), [
+      { text: i18n.t('start_order_btn'), primary: true, fn: () => startOrder(level, kind, meta) },
+      { text: i18n.t('cancel'), fn: closeModal },
     ]);
   } else {
     startOrder(level, kind, meta);
@@ -478,10 +493,10 @@ function refreshDaily() {
     $('dailyPlay').disabled = false;
     $('dailyPlay').textContent =
       run?.kind === 'daily' && run.date === date && run.state.status === 'playing'
-        ? 'Continue daily order'
+        ? i18n.t('daily_continue_btn')
         : old
-          ? 'Replay daily order'
-          : 'Start daily order';
+          ? i18n.t('daily_replay_btn')
+          : i18n.t('daily_start_btn');
   } catch (e) {
     $('dailyName').textContent = 'Order unavailable';
     $('dailyDetails').textContent = 'Try again later.';
@@ -529,10 +544,10 @@ function refreshWeekly() {
     $('weeklyPlay').disabled = false;
     $('weeklyPlay').textContent =
       run?.kind === 'weekly' && run.date === date && run.state.status === 'playing'
-        ? 'Continue weekly order'
+        ? i18n.t('weekly_continue_btn')
         : old
-          ? 'Replay weekly order'
-          : 'Start weekly order';
+          ? i18n.t('weekly_replay_btn')
+          : i18n.t('weekly_start_btn');
   } catch {
     $('weeklyName').textContent = 'Order unavailable';
     $('weeklyDetails').textContent = 'Try again later.';
@@ -558,9 +573,9 @@ function resumeLevel() {
 
 function chooseLevel(i) {
   if (run && run.state.status === 'playing') {
-    openModal('confirm', 'Start a new order?', 'Your unfinished order will be replaced.', [
-      { text: 'Start level ' + (i + 1), primary: true, fn: () => startLevel(i) },
-      { text: 'Cancel', fn: closeModal },
+    openModal('confirm', i18n.t('start_new_order_q'), i18n.t('unfinished_order_replaced'), [
+      { text: i18n.t('start_level_n', { n: i + 1 }), primary: true, fn: () => startLevel(i) },
+      { text: i18n.t('cancel'), fn: closeModal },
     ]);
   } else {
     startLevel(i);
@@ -584,36 +599,39 @@ function renderHUD() {
   $('boxesFilled').textContent = s.filled + '/' + level.queue.length;
   $('gameTitle').textContent =
     mode() === 'weekly'
-      ? 'Weekly order'
+      ? i18n.t('weekly_order_title')
       : mode() === 'daily'
-        ? 'Daily order'
+        ? i18n.t('daily_order_title')
         : mode() === 'custom'
-          ? 'Test order'
+          ? i18n.t('test_order_title')
           : mode() === 'showcase'
-            ? 'Showcase'
-            : 'Level ' + String(level.index + 1).padStart(2, '0');
+            ? i18n.t('showcase_title')
+            : i18n.t('level_n', { n: String(level.index + 1).padStart(2, '0') });
   $('levelName').textContent =
     level.name +
     (mode() === 'campaign' ? ' · ' + chapterFor(level.index).name : '') +
-    (run.difficulty === 'expert' ? ' · Expert' : '');
-  $('perfectTarget').textContent = `3★: tray peak ≤${ratingTarget(level)}, no tools`;
-  $('bestPill').textContent =
-    mode() === 'custom'
-      ? 'DESIGN TEST'
+    (run.difficulty === 'expert' ? ' · ' + i18n.t('expert_tag') : '');
+  $('perfectTarget').textContent = i18n.t('perfect_target_fmt', { n: ratingTarget(level) });
+  $('bestPill').textContent = run.blitz
+    ? i18n.t('blitz_pill', { n: fmt(Math.max(profile.blitzBest || 0, totalDisplayed)) })
+    : mode() === 'custom'
+      ? i18n.t('design_test_pill')
       : mode() === 'showcase'
-        ? 'SHOWCASE'
+        ? i18n.t('showcase_pill')
         : mode() === 'weekly'
-          ? 'WEEKLY ' + fmt(profile.weekly[run.date]?.score || 0)
+          ? i18n.t('weekly_pill', { n: fmt(profile.weekly[run.date]?.score || 0) })
           : mode() === 'daily'
-            ? 'DAILY ' + fmt(profile.daily[run.date]?.score || 0)
-            : 'BEST ' + fmt(profile.best);
+            ? i18n.t('daily_pill', { n: fmt(profile.daily[run.date]?.score || 0) })
+            : i18n.t('best_pill', { n: fmt(profile.best) });
   const stage = stageInfo(level, s);
-  $('benchLabel').textContent = stage ? `STAGE ${stage.step}/3 · ${stage.name}` : 'DISASSEMBLY BENCH';
-  $('plateCount').textContent = level.plates.length - s.plates + ' plates';
+  $('benchLabel').textContent = stage
+    ? i18n.t('stage_n', { step: stage.step, name: stage.name })
+    : i18n.t('disassembly_bench');
+  $('plateCount').textContent = i18n.t('plates_n', { n: level.plates.length - s.plates });
   $('boxes').innerHTML = s.boxes
     .map((b, i) => {
       if (!b) {
-        return `<div class="toolbox closed" id="box${i}"><div class="box-title">SHIPPED ✓</div><div class="slots">${'<div class="socket"></div>'.repeat(3)}</div></div>`;
+        return `<div class="toolbox closed" id="box${i}"><div class="box-title">${i18n.t('shipped')}</div><div class="slots">${'<div class="socket"></div>'.repeat(3)}</div></div>`;
       }
       const v = CONFIG.colors[b.c];
       return `<div class="toolbox" id="box${i}" style="--c:${v.fill};--bg:${v.light}"><div class="box-title"><span><b class="color-key">${v.symbol}</b> ${v.name.toUpperCase()}</span><span>${b.n}/3</span></div><div class="slots">${Array.from({ length: CONFIG.boxSize }, (_, j) => `<div class="socket ${j < b.n ? 'filled' : ''}">${j < b.n ? screwArt(b.c) : ''}</div>`).join('')}</div></div>`;
@@ -621,7 +639,7 @@ function renderHUD() {
     .join('');
   const upcoming = level.queue.slice(s.next);
   $('queue').innerHTML =
-    'NEXT BOXES ' +
+    i18n.t('next_boxes') + ' ' +
     (upcoming.length
       ? upcoming
           .map(
@@ -629,7 +647,7 @@ function renderHUD() {
               `<span class="queue-chip" title="${CONFIG.colors[c].name}" style="background:${CONFIG.colors[c].fill}">${CONFIG.colors[c].symbol}</span>`
           )
           .join('')
-      : '· Final shipment');
+      : i18n.t('final_shipment'));
   $('trayCount').textContent = s.tray.length + ' / ' + s.capacity;
   $('tray').classList.toggle('warn', s.tray.length >= s.capacity - 2);
   $('traySlots').innerHTML = Array.from(
@@ -640,9 +658,9 @@ function renderHUD() {
   const hintCost = getToolRefillCost('hint');
   const canBuyUndo = run.undos <= 0 && canSpendTokens(profile, undoCost);
   const canBuyHint = run.hints <= 0 && canSpendTokens(profile, hintCost);
-  $('undoCount').textContent = run.undos > 0 ? run.undos + ' left' : `${undoCost} ${i18n.t('tokens')}`;
-  $('hintCount').textContent = run.hints > 0 ? run.hints + ' left' : `${hintCost} ${i18n.t('tokens')}`;
-  $('drillCount').textContent = s.capacity === CONFIG.traySize ? '1 left' : 'Used';
+  $('undoCount').textContent = run.undos > 0 ? i18n.t('left_n', { n: run.undos }) : `${undoCost} ${i18n.t('tokens')}`;
+  $('hintCount').textContent = run.hints > 0 ? i18n.t('left_n', { n: run.hints }) : `${hintCost} ${i18n.t('tokens')}`;
+  $('drillCount').textContent = s.capacity === CONFIG.traySize ? i18n.t('left_n', { n: 1 }) : i18n.t('used_lbl');
   $('undoBtn').disabled =
     (!canBuyUndo && run.undos <= 0) || typeof run.actions.at(-1) !== 'number' || s.status === 'won';
   $('hintBtn').disabled = (!canBuyHint && run.hints <= 0) || s.status !== 'playing';
@@ -652,7 +670,7 @@ function renderHUD() {
       $(id).disabled = true;
     }
     for (const id of ['undoCount', 'hintCount', 'drillCount']) {
-      $(id).textContent = 'Expert';
+      $(id).textContent = i18n.t('expert_tag');
     }
   }
 }
@@ -716,10 +734,6 @@ async function removeBolt(id) {
     }
     hinted = -1;
     const plateMotion = renderer.refresh(run, hinted, before);
-    if (mode() === 'campaign' && !run.blitz && n.status !== 'won' && n.score > profile.best) {
-      profile.best = n.score;
-      saveProfile(profile);
-    }
     // Persist the completed order before a backgrounded animation can suspend.
     let winFirst = false;
     let winPrev = 0;
@@ -728,16 +742,20 @@ async function removeBolt(id) {
       const campaign = mode() === 'campaign';
       winFirst = campaign && !profile.clears[level.index];
       winPrev = parts(profile);
+      if (run.blitz) {
+        run.blitzBonus = blitzTimeBonus(run.blitzLeftMs || 0);
+      }
+      const totalWinScore = n.score + (run.comboBonus || 0) + (run.blitzBonus || 0);
       if (campaign) {
-        profile.clears[level.index] = Math.max(profile.clears[level.index] || 0, n.score);
+        profile.clears[level.index] = Math.max(profile.clears[level.index] || 0, totalWinScore);
         profile.unlocked = Math.min(levels.length, Math.max(profile.unlocked, level.index + 2));
-        profile.best = Math.max(profile.best, n.score);
+        if (!run.blitz) {
+          profile.best = Math.max(profile.best, totalWinScore);
+        }
       }
       run.award = recordEfficiency(profile, run);
       if (run.blitz) {
-        run.blitzBonus = blitzTimeBonus(run.blitzLeftMs || 0);
-        const totalBlitz = n.score + (run.comboBonus || 0) + run.blitzBonus;
-        profile.blitzBest = Math.max(profile.blitzBest || 0, totalBlitz);
+        profile.blitzBest = Math.max(profile.blitzBest || 0, totalWinScore);
         profile.blitzClears = (profile.blitzClears || 0) + 1;
       }
       const starsWon = efficiency(run);
@@ -998,7 +1016,7 @@ function home() {
   stopBlitzTimer();
   closeModal();
   if (run?.blitz) {
-    run = null;
+    run = restoreRun(profile);
   } else {
     saveRun(run);
   }
@@ -1016,39 +1034,53 @@ function pause() {
   if (screen !== 'game' || modal || run?.state.status !== 'playing') {
     return;
   }
-  saveRun(run);
-  openModal('pause', 'Paused', 'Your factory order is saved.', [
-    { text: 'Resume', primary: true, fn: closeModal },
-    { text: 'Restart level', fn: restartOrder },
-    { text: 'Settings', fn: () => settings(true) },
-    { text: 'Save & home', fn: home },
+  if (!run?.blitz) {
+    saveRun(run);
+  }
+  openModal('pause', i18n.t('paused_title'), i18n.t('paused_body'), [
+    { text: i18n.t('resume'), primary: true, fn: closeModal },
+    { text: i18n.t('restart_level'), fn: restartOrder },
+    { text: i18n.t('settings'), fn: () => settings(true) },
+    { text: i18n.t('save_home'), fn: home },
   ]);
 }
 
 function settings(fromPause = false) {
   const body = document.createElement('div');
-  for (const [key, name] of [
-    ['sound', 'Sound effects'],
-    ['music', 'Workshop music'],
-    ['vibration', 'Vibration'],
-    ['guide', 'Training guidance'],
-    ['highContrast', 'High-contrast bolt symbols'],
+  for (const [key, labelKey] of [
+    ['sound', 'sound_effects'],
+    ['music', 'workshop_music'],
+    ['vibration', 'vibration'],
+    ['guide', 'training_guidance'],
+    ['highContrast', 'high_contrast_symbols'],
   ]) {
+    const labelText = i18n.t(labelKey);
     const row = document.createElement('div');
     row.className = 'setting';
     const label = document.createElement('span');
-    label.textContent = name;
+    label.textContent = labelText;
     const b = document.createElement('button');
     function refresh() {
-      b.textContent = profile[key] ? 'On' : 'Off';
+      b.textContent = profile[key] ? i18n.t('on_lbl') : i18n.t('off_lbl');
       b.classList.toggle('on', profile[key]);
       b.setAttribute('aria-pressed', String(profile[key]));
-      b.setAttribute('aria-label', name);
+      b.setAttribute('aria-label', labelText);
     }
     refresh();
     b.onclick = () => {
       profile[key] = !profile[key];
       applyPreferences();
+
+function applyI18nDOM() {
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    if (el.dataset.i18n === 'app_title' && el.tagName === 'H1' && i18n.getLanguage() === 'en') {
+      el.innerHTML = 'BOLT <span>FACTORY</span>';
+    } else {
+      el.textContent = i18n.t(el.dataset.i18n);
+    }
+  }
+}
+applyI18nDOM();
       if (run) {
         refreshGuide();
       }
@@ -1085,7 +1117,9 @@ function settings(fromPause = false) {
     profile.language = langSelect.value;
     i18n.setLanguage(profile.language);
     saveProfile(profile);
+    applyI18nDOM();
     refreshMenu();
+    if (run) renderHUD();
     settings(fromPause);
   };
   langRow.append(langLbl, langSelect);
@@ -1094,16 +1128,14 @@ function settings(fromPause = false) {
   if (ads.enabled) {
     const b = document.createElement('button');
     b.className = 'settings-entry';
-    b.textContent = 'Ad privacy options';
+    b.textContent = i18n.t('ad_privacy_options');
     const notice = document.createElement('p');
     notice.className = 'small';
     notice.setAttribute('role', 'status');
     b.onclick = async () => {
       const ok = await adOperation(() => ads.privacy());
       if (body.isConnected) {
-        notice.textContent = ok
-          ? 'Privacy choices updated.'
-          : 'No privacy form available or ads are not permitted.';
+        notice.textContent = ok ? i18n.t('privacy_updated') : i18n.t('privacy_unavailable');
       }
     };
     body.append(b, notice);
@@ -1111,19 +1143,19 @@ function settings(fromPause = false) {
 
   const privacy = document.createElement('button');
   privacy.className = 'settings-entry';
-  privacy.textContent = 'Privacy notice';
+  privacy.textContent = i18n.t('privacy_notice');
   privacy.onclick = () =>
     openModal(
       'privacy',
-      'Privacy notice',
+      i18n.t('privacy_notice'),
       'An automatic local guest profile stores a random player ID and game progress. No login or online game account is created. Android may back up or transfer the profile if system settings permit. The app-scoped Android ID is used only for local save binding and is excluded from system-backup snapshots. Android test ads use Google Mobile Ads and UMP, which may process device identifiers, IP addresses and ad interactions. Browser play does not request ads. Use Ad privacy options when available. This is a development build; a complete publisher privacy policy is required before release.',
-      [{ text: 'Back to settings', primary: true, fn: () => settings(fromPause) }]
+      [{ text: i18n.t('back_to_settings'), primary: true, fn: () => settings(fromPause) }]
     );
   body.append(privacy);
 
-  openModal(fromPause ? 'pause-settings' : 'settings', 'Settings', body, [
+  openModal(fromPause ? 'pause-settings' : 'settings', i18n.t('settings'), body, [
     {
-      text: 'Done',
+      text: i18n.t('done'),
       primary: true,
       fn: () => {
         closeModal();
@@ -1181,39 +1213,39 @@ function showResult(win, newParts = 0, oldParts = 0) {
   const tokensEarned = win ? run.tokensEarned || 0 : 0;
 
   const summary = win
-    ? `All bolts shipped! +${Math.max(0, CONFIG.traySize - s.peak) * CONFIG.freeSlotBonus} efficiency bonus` +
-      (run.comboBonus ? ` · +${run.comboBonus} precision streak` : '') +
-      (run.blitzBonus ? ` · +${run.blitzBonus} Blitz speed bonus` : '') +
+    ? i18n.t('eff_summary', { bonus: Math.max(0, CONFIG.traySize - s.peak) * CONFIG.freeSlotBonus }) +
+      (run.comboBonus ? i18n.t('combo_streak_bonus', { n: run.comboBonus }) : '') +
+      (run.blitzBonus ? i18n.t('blitz_speed_bonus', { n: run.blitzBonus }) : '') +
       '.<br>' +
       (campaign
         ? newParts
-          ? `+${newParts} machine parts recovered.`
-          : 'Replay complete. Parts already collected.'
+          ? i18n.t('parts_recovered_msg', { n: newParts })
+          : i18n.t('replay_parts_done')
         : daily
           ? award.newStamp
-            ? 'Dispatch stamp earned!'
-            : 'Daily order replay complete.'
+            ? i18n.t('daily_stamp_earned')
+            : i18n.t('daily_replay_done')
           : weekly
             ? award.newStamp
-              ? 'Weekly certificate earned!'
-              : 'Weekly replay complete.'
+              ? i18n.t('weekly_cert_earned')
+              : i18n.t('weekly_replay_done')
             : showcase
-              ? 'Showcase result recorded. No campaign parts.'
-              : 'Design validated in play. No campaign rewards.') +
-      (tokensEarned > 0 ? `<br><b>+${run.doubledTokens ? tokensEarned * 2 : tokensEarned} Precision Tokens earned!</b>` : '') +
-      (award.newSeal ? '<br>Gold seal earned!' : '') +
-      (campaign && run.difficulty === 'expert' ? '<br>Expert certification recorded.' : '') +
-      (newMachines.length ? '<br>New machine assembled: ' + newMachines.map((m) => m.name).join(', ') + '!' : '')
+              ? i18n.t('showcase_recorded')
+              : i18n.t('design_validated')) +
+      (tokensEarned > 0 ? i18n.t('tokens_earned_html', { n: run.doubledTokens ? tokensEarned * 2 : tokensEarned }) : '') +
+      (award.newSeal ? i18n.t('gold_seal_earned') : '') +
+      (campaign && run.difficulty === 'expert' ? i18n.t('expert_cert_recorded') : '') +
+      (newMachines.length ? i18n.t('new_machine_assembled', { names: newMachines.map((m) => m.name).join(', ') }) : '')
     : run.blitzTimedOut
       ? i18n.t('blitz_timeout_body')
-      : 'Waiting tray is full. Plan your next attempt carefully.';
+      : i18n.t('tray_full_body');
 
   body.innerHTML =
     `<div class="result-icon ${win ? '' : 'fail'}">${win ? '✓' : '!'}</div>` +
     (win
-      ? `<div class="award-stars" aria-label="${stars} out of 3 stars">${starText(stars)}</div><p class="small rating-rule">Peak tray: ${s.peak} · Perfect target: ${ratingTarget(level)} or less, no boosters.</p>`
+      ? `<div class="award-stars" aria-label="${stars} out of 3 stars">${starText(stars)}</div><p class="small rating-rule">${i18n.t('peak_tray_rule', { peak: s.peak, target: ratingTarget(level) })}</p>`
       : '') +
-    `<div class="stats" style="margin:10px 0"><div class="stat"><small>Score</small><strong>${fmt(totalScore)}</strong></div><div class="stat"><small>${run.blitz ? i18n.t('blitz_best') : campaign ? 'Best' : daily ? 'Daily best' : weekly ? 'Weekly best' : showcase ? 'Showcase score' : 'Test score'}</small><strong>${fmt(best)}</strong></div></div>` +
+    `<div class="stats" style="margin:10px 0"><div class="stat"><small>${i18n.t('score_hdr')}</small><strong>${fmt(totalScore)}</strong></div><div class="stat"><small>${run.blitz ? i18n.t('blitz_best') : campaign ? i18n.t('best') : daily ? i18n.t('daily_best_lbl') : weekly ? i18n.t('weekly_best_lbl') : showcase ? i18n.t('showcase_score_lbl') : i18n.t('test_score_lbl')}</small><strong>${fmt(best)}</strong></div></div>` +
     `<p class="small" style="text-align:center">${summary}</p>`;
 
   if (newMachines.length) {
@@ -1221,7 +1253,7 @@ function showResult(win, newParts = 0, oldParts = 0) {
     stage.className = 'assembly-stage certified-stage';
     stage.innerHTML =
       newMachines.map((m) => machineAssembly(CONFIG.machines.indexOf(m))).join('') +
-      '<div class="certified-label">✓ QUALITY INSPECTION PASSED</div>';
+      `<div class="certified-label">${i18n.t('quality_passed')}</div>`;
     body.append(stage);
   }
 
@@ -1255,24 +1287,29 @@ function showResult(win, newParts = 0, oldParts = 0) {
     if (campaign) {
       actions.push(
         {
-          text: run.blitz ? 'Next Blitz' : level.index < levels.length - 1 ? 'Next level' : 'Play again',
+          text: run.blitz ? i18n.t('next_blitz') : level.index < levels.length - 1 ? i18n.t('next_level') : i18n.t('play_again'),
           primary: true,
           fn: () => advanceCampaign(level),
         },
         {
-          text: 'Workshop',
+          text: i18n.t('workshop'),
           fn: () => {
-            run = null;
+            if (run?.blitz) {
+              run = restoreRun(profile);
+            } else {
+              run = null;
+              saveRun(run);
+            }
             closeModal();
             showScreen('workshop');
           },
         },
-        { text: 'Replay level', fn: restartOrder }
+        { text: i18n.t('replay_level'), fn: restartOrder }
       );
     } else {
       actions.push(
         {
-          text: daily ? 'Daily orders' : weekly ? 'Weekly orders' : showcase ? 'Showcase orders' : 'Back to editor',
+          text: daily ? i18n.t('daily_orders_btn') : weekly ? i18n.t('weekly_orders_btn') : showcase ? i18n.t('showcase_orders_btn') : i18n.t('back_to_editor'),
           primary: true,
           fn: () => {
             run = null;
@@ -1281,14 +1318,14 @@ function showResult(win, newParts = 0, oldParts = 0) {
             showScreen(daily ? 'daily' : weekly ? 'weekly' : showcase ? 'showcase' : 'editor');
           },
         },
-        { text: 'Replay order', fn: restartOrder }
+        { text: i18n.t('replay_order'), fn: restartOrder }
       );
     }
   } else {
     if (!run.blitzTimedOut && run.difficulty !== 'expert' && typeof run.actions.at(-1) === 'number') {
       const salvageCost = getToolRefillCost('salvage');
       if (run.undos > 0) {
-        actions.push({ text: 'Undo last bolt', primary: true, fn: () => undo(false) });
+        actions.push({ text: i18n.t('undo_last_bolt'), primary: true, fn: () => undo(false) });
       } else {
         if (canSpendTokens(profile, salvageCost)) {
           actions.push({
@@ -1317,13 +1354,17 @@ function showResult(win, newParts = 0, oldParts = 0) {
         }
       }
     }
-    actions.push({ text: 'Retry level', primary: actions.length === 0, fn: restartOrder });
+    actions.push({ text: i18n.t('retry_level'), primary: actions.length === 0, fn: restartOrder });
   }
   actions.push({
-    text: 'Home',
+    text: i18n.t('home_btn'),
     fn: () => {
-      run = null;
-      saveRun(run);
+      if (run?.blitz) {
+        run = restoreRun(profile);
+      } else {
+        run = null;
+        saveRun(run);
+      }
       home();
     },
   });
@@ -1333,20 +1374,20 @@ function showResult(win, newParts = 0, oldParts = 0) {
     win
       ? campaign
         ? level.index === levels.length - 1
-          ? 'Factory complete!'
+          ? i18n.t('factory_complete')
           : run.blitz
-            ? 'Blitz clear!'
-            : 'Order complete!'
+            ? i18n.t('blitz_clear')
+            : i18n.t('order_complete')
         : daily
-          ? 'Daily order complete!'
+          ? i18n.t('daily_complete')
           : weekly
-            ? 'Weekly order complete!'
+            ? i18n.t('weekly_complete')
             : showcase
-              ? 'Showcase complete!'
-              : 'Test order complete!'
+              ? i18n.t('showcase_complete')
+              : i18n.t('test_complete')
       : run.blitzTimedOut
         ? i18n.t('blitz_timeout_title')
-        : 'Tray full — Game over',
+        : i18n.t('tray_full_title'),
     body,
     actions
   );
@@ -1356,7 +1397,7 @@ function help() {
   const body = document.createElement('div');
   body.innerHTML =
     '<p class="small">1. Tap exposed bolts to unscrew them. Threads lift out before sorting. A bolt under an upper plate cannot be removed.<br><br>2. Match bolt colors or symbols to the two active toolboxes. Three matching bolts ship a box; the next box opens automatically.<br><br>3. Unmatched bolts wait in the tray. They move into matching boxes when those open. If the tray reaches capacity after sorting, the order fails.<br><br>4. A plate with one remaining fastener pivots under gravity until it meets the frame or a steel guide post. Plates sharing a physical plane can block each other and swing again when the obstacle is released. Shaped plates may expose bolts through cutouts. Removing the last bolt releases the plate into the recovery chute, where detached pieces bounce and slide. Screw drives have distinct extraction animations; colors and symbols still determine sorting. Clear every plate and ship every bolt to win.<br><br>5. In sealed machinery (orders 17 and onward), remove the entire cover, service the internal carriers, then release the base. On Hydraulic Governor, the gear carrier retains the piston and spring banks until released. Generated orders 19 and onward add longer chains of retaining assemblies. Follow the highlighted accessible fasteners. The final screw of a component triggers its release motion.<br><br>6. Use Undo, Hint, or Extra slot if needed. No time limit. Score 10 per bolt, 60 per box, 30 per plate, and up to 100 bonus points for keeping the waiting tray clear. Each first-time clear recovers parts for your workshop.<br><br>7. Earn three stars by using no boosters and keeping peak waiting storage at or below the order’s reference target. Two stars require no extra slot and at most one above the target (maximum four). Every clear earns at least one star. Perfect clears award one gold seal; daily orders award one stamp per date. Custom test orders do not award permanent rewards.</p>';
-  openModal('help', 'How to play', body, [{ text: 'Got it', primary: true, fn: closeModal }]);
+  openModal('help', i18n.t('how_to_play'), body, [{ text: i18n.t('got_it'), primary: true, fn: closeModal }]);
 }
 
 function refreshFinishes() {
@@ -1441,9 +1482,9 @@ $('newOrderBtn')?.addEventListener('click', () => {
       ? startOrder(levels[idx], 'campaign', { difficulty: 'standard', blitz: true })
       : startLevel(idx);
   if (run?.state.status === 'playing' && !run.blitz) {
-    openModal('confirm', 'Start a new order?', 'Your unfinished order will be replaced.', [
-      { text: 'Start order', primary: true, fn: freshFn },
-      { text: 'Cancel', fn: closeModal },
+    openModal('confirm', i18n.t('start_new_order_q'), i18n.t('unfinished_order_replaced'), [
+      { text: i18n.t('start_order_btn'), primary: true, fn: freshFn },
+      { text: i18n.t('cancel'), fn: closeModal },
     ]);
   } else {
     freshFn();

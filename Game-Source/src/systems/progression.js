@@ -74,11 +74,12 @@ export function recordEfficiency(profile, run) {
   if (!stars || run.kind === 'custom') {
     return { stars, newSeal: false, newStamp: false };
   }
+  const runTotalScore = run.state.score + (run.comboBonus || 0) + (run.blitzBonus || 0);
   if (run.kind === 'showcase') {
     const old = profile.showcase[run.level.index];
     profile.showcase[run.level.index] = {
       stars: Math.max(stars, old?.stars || 0),
-      score: Math.max(run.state.score, old?.score || 0),
+      score: Math.max(runTotalScore, old?.score || 0),
     };
     return { stars, newSeal: false, newStamp: !old };
   }
@@ -86,7 +87,7 @@ export function recordEfficiency(profile, run) {
     const old = profile.weekly[run.date];
     profile.weekly[run.date] = {
       stars: Math.max(stars, old?.stars || 0),
-      score: Math.max(run.state.score, old?.score || 0),
+      score: Math.max(runTotalScore, old?.score || 0),
     };
     return { stars, newSeal: false, newStamp: !old };
   }
@@ -94,7 +95,7 @@ export function recordEfficiency(profile, run) {
     const old = profile.daily[run.date];
     profile.daily[run.date] = {
       stars: Math.max(stars, old?.stars || 0),
-      score: Math.max(run.state.score, old?.score || 0),
+      score: Math.max(runTotalScore, old?.score || 0),
     };
     return { stars, newSeal: stars === 3 && old?.stars !== 3, newStamp: !old };
   }

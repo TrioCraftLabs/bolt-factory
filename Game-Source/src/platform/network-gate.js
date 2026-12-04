@@ -10,7 +10,7 @@ export function createNetworkGate({
     'https://clients3.google.com/generate_204',
     'https://connectivitycheck.gstatic.com/generate_204',
   ],
-  timeoutMs = 2500,
+  timeoutMs = 5000,
   env = globalThis,
 } = {}) {
   const palette = {
@@ -29,6 +29,7 @@ export function createNetworkGate({
 
   let blocked = false;
   let started = false;
+  let lastVerifiedAt = 0;
   let checkingPromise = null;
   let overlay = null;
   let statusEl = null;
@@ -194,6 +195,7 @@ export function createNetworkGate({
   function hidePopup() {
     const wasBlocked = blocked;
     blocked = false;
+    lastVerifiedAt = env.Date?.now?.() ?? Date.now();
     setAppLocked(false);
     if (overlay) {
       overlay.classList.remove('visible');
@@ -238,7 +240,17 @@ export function createNetworkGate({
     }
   }
 
-  async function check({ manual = false } = {}) {
+  async function check({ manual = false, maxAgeMs = 0 } = {}) {
+    if (
+      !manual &&
+      !blocked &&
+      maxAgeMs > 0 &&
+      env.navigator?.onLine !== false &&
+      lastVerifiedAt > 0 &&
+      (env.Date?.now?.() ?? Date.now()) - lastVerifiedAt < maxAgeMs
+    ) {
+      return true;
+    }
     if (checkingPromise) return checkingPromise;
     checkingPromise = (async () => {
       if (manual && retryBtn) {

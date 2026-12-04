@@ -1003,6 +1003,37 @@ p {
   .splash {
     min-height: calc(100dvh - 20px);
   }
+  #menu.bf-lobby.active {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    grid-template-rows: auto 1fr;
+    gap: 8px 12px;
+    align-items: stretch;
+    min-height: 0;
+  }
+  #menu.bf-lobby .bf-top {
+    grid-column: 1 / -1;
+  }
+  #menu.bf-lobby .bf-stage {
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 4px;
+  }
+  #menu.bf-lobby .bf-showcase-art {
+    width: 60px;
+    height: 60px;
+  }
+  #menu.bf-lobby .bf-rail-btn {
+    min-height: 46px;
+    padding: 4px 3px;
+  }
+  #menu.bf-lobby .bf-order-strip {
+    display: none;
+  }
+  #menu.bf-lobby .bf-dock {
+    justify-content: center;
+    gap: 8px;
+  }
 }
 
 @media (prefers-reduced-motion:reduce) {
@@ -2300,33 +2331,35 @@ button:focus-visible, [tabindex]:focus-visible {
 }
 
 .bf-top button {
-  min-height: clamp(38px, 9.5vw, 44px);
+  min-height: 44px;
+  padding: 6px clamp(8px, 2.2vw, 12px);
 }
 
 .bf-top button.icon {
-  width: clamp(38px, 9.5vw, 44px);
-  min-width: clamp(38px, 9.5vw, 44px);
-  height: clamp(38px, 9.5vw, 44px);
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
 }
 
 .bf-wallet-group {
   display: flex;
   align-items: center;
-  gap: clamp(5px, 1.5vw, 8px);
+  gap: clamp(4px, 1.3vw, 8px);
 }
 
 .bf-best-pill {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: clamp(36px, 9vw, 40px);
-  padding: 4px clamp(8px, 2.4vw, 12px);
-  font-size: clamp(11px, 2.9vw, 13px);
+  min-height: 44px;
+  padding: 4px clamp(7px, 2vw, 12px);
+  font-size: clamp(11px, 2.8vw, 13px);
 }
 
 .bf-token-pill {
-  min-height: clamp(36px, 9vw, 40px);
-  padding: 4px clamp(9px, 2.6vw, 13px);
+  min-height: 44px;
+  padding: 4px clamp(8px, 2.2vw, 13px);
   border-radius: 999px;
   background: linear-gradient(180deg, #4b3d24, #332917);
   border: 1px solid #b58d41;
@@ -2531,7 +2564,7 @@ button:focus-visible, [tabindex]:focus-visible {
 }
 
 .bf-chip-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 4px 8px;
   border-radius: 10px;
   font-size: clamp(9.5px, 2.5vw, 11px);
@@ -2579,7 +2612,7 @@ button:focus-visible, [tabindex]:focus-visible {
 
 .bf-mode-seg {
   flex: 1 1 0;
-  min-height: clamp(36px, 5.4vh, 42px);
+  min-height: 44px;
   padding: 4px 5px;
   border-radius: 10px;
   border: 0;

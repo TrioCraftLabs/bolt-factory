@@ -1148,8 +1148,11 @@ applyI18nDOM();
     openModal(
       'privacy',
       i18n.t('privacy_notice'),
-      'An automatic local guest profile stores a random player ID and game progress. No login or online game account is created. Android may back up or transfer the profile if system settings permit. The app-scoped Android ID is used only for local save binding and is excluded from system-backup snapshots. Android test ads use Google Mobile Ads and UMP, which may process device identifiers, IP addresses and ad interactions. Browser play does not request ads. Use Ad privacy options when available. This is a development build; a complete publisher privacy policy is required before release.',
-      [{ text: i18n.t('back_to_settings'), primary: true, fn: () => settings(fromPause) }]
+      'Bolt Factory stores your local guest profile, campaign progress, Workshop parts, custom puzzles, and settings on your device without login or a remote gameplay server. On Android, an app-scoped device key binds local saves (excluded from system backups), and Google Mobile Ads with UMP consent may process advertising identifiers, IP addresses, diagnostics, and ad interactions. Review regional choices via Ad privacy options or open the full Privacy Policy below.',
+      [
+        { text: i18n.t('full_privacy_policy'), fn: () => { window.location.assign('./privacy.html'); } },
+        { text: i18n.t('back_to_settings'), primary: true, fn: () => settings(fromPause) },
+      ]
     );
   body.append(privacy);
 

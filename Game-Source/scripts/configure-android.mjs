@@ -5,7 +5,7 @@ import { AD_CONFIG, validConfig } from '../src/platform/ad-config.js';
 
 const root = new URL('../', import.meta.url);
 if (!validConfig(AD_CONFIG)) {
-  throw Error('Invalid AdMob configuration; see docs/guides/ANDROID-RELEASE.md');
+  throw Error('Invalid AdMob configuration; see src/platform/ad-config.js');
 }
 
 const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'));

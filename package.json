@@ -5,7 +5,6 @@
   "scripts": {
     "start": "npm --prefix Game-Source start",
     "test": "npm --prefix Game-Source test",
-    "preview": "npm --prefix Game-Source run preview",
     "generate:levels": "npm --prefix Game-Source run generate:levels",
     "build": "npm --prefix Game-Source run build",
     "android:init": "npm --prefix Game-Source run android:init",

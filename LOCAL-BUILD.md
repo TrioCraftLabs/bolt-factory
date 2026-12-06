@@ -1,6 +1,6 @@
 # Bolt Factory — Local Windows Android Build Guide
 
-This guide describes the local Windows 10 Pro (64-bit) Capacitor + Gradle build pipeline for **Bolt Factory** (`com.boltfactory.game`, version `2.2.0`).
+This guide describes the local Windows 10 Pro (64-bit) Capacitor + Gradle build pipeline for **Bolt Factory** (`com.boltfactory.game`, version `2.3.0`).
 
 ## 1. Local Toolchain & Directories
 
@@ -11,8 +11,8 @@ This guide describes the local Windows 10 Pro (64-bit) Capacitor + Gradle build 
 - **Capacitor:** `8.6.2` (`@capacitor/core`, `@capacitor/android`, `@capacitor/cli`), `@capacitor/app` `8.1.2`, `@capacitor/assets` `4.0.0`, `@capacitor-community/admob` `8.4.2`
 - **Gradle:** `8.14.3` (`D:\GameStudio\Gradle`, distribution `D:\GameStudio\Gradle\Distributions\gradle-8.14.3-bin.zip`)
 - **Output & Keystore folders:**
-  - Debug APKs: `D:\GameStudio\APK\BoltFactory-v2.2.0-debug.apk`
-  - Signed Release AABs: `D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab`
+  - Debug APKs: `D:\GameStudio\APK\BoltFactory-v2.3.0-debug.apk`
+  - Signed Release AABs: `D:\GameStudio\AAB\BoltFactory-v2.3.0-release.aab`
   - Upload Keystores: `D:\GameStudio\Keystore\`
 
 ## 2. Local Java & SDK Environment (Per-Session PowerShell)
@@ -26,14 +26,14 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 
 The provided `.bat` files configure these variables automatically for their own process without altering permanent Windows environment variables.
 
-## 3. One-Click Batch Scripts (`Game-Source\`)
+## 3. One-Click Batch Scripts (`Bolt-Factory\`)
 
 - **`SETUP.bat`** — Installs npm dependencies if `node_modules` is missing, runs `npm test`, and initializes `android/` (`npm run android:init`).
-- **`BUILD-APK.bat`** — Runs `npm test`, runs `npm run android:apk`, verifies `android\app\build\outputs\apk\debug\app-debug.apk`, and copies it to `D:\GameStudio\APK\BoltFactory-v2.2.0-debug.apk`.
-- **`BUILD-AAB.bat`** — Validates release signing configuration (`android\keystore.properties` + `signingConfigs.release`), runs `npm run android:aab`, verifies the `.aab` signature, and copies it to `D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab`. Stops with instructions if release signing is not configured.
+- **`BUILD-APK.bat`** — Runs `npm test`, runs `npm run android:apk`, verifies `android\app\build\outputs\apk\debug\app-debug.apk`, and copies it to `D:\GameStudio\APK\BoltFactory-v2.3.0-debug.apk` and `APK\`.
+- **`BUILD-AAB.bat`** — Validates release signing configuration (`android\keystore.properties` + `signingConfigs.release`), runs `npm run android:aab`, verifies the `.aab` signature, and copies it to `D:\GameStudio\AAB\BoltFactory-v2.3.0-release.aab`. Stops with instructions if release signing is not configured.
 - **`OPEN-ANDROID.bat`** — Opens `android\` in Android Studio (`npm run android:open`).
 
-## 4. npm Commands (`Game-Source\`)
+## 4. npm Commands (`Bolt-Factory\`)
 
 - `npm install` — Install Capacitor and AdMob dependencies (first-time setup).
 - `npm test` — Run all automated Node.js unit tests (`tests/*.test.js`).
@@ -51,8 +51,8 @@ Once `npm install` and the first Gradle build have populated `node_modules\` and
 ## 6. Generating a Signed Release AAB & Keystore Backup
 
 1. **Before releasing:** Switch `src/platform/ad-config.js` from `test` to `off` or approved `live`, update `privacy.html`, and bump `version` in `package.json` if needed (`npm run android:sync` updates `versionCode` / `versionName`).
-2. **Android Studio (recommended):** Run `OPEN-ANDROID.bat` (or `npm run android:open`), confirm **Gradle JDK** is `D:\GameStudio\JDK21`, then select **Build > Generate Signed Bundle / APK... > Android App Bundle**, select or create your upload keystore inside `D:\GameStudio\Keystore\`, choose **release**, and save to `D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab`.
-3. **CLI alternative (`jarsigner`):** Build an unsigned bundle (`cd android && .\gradlew.bat bundleRelease`), sign a copy with `D:\GameStudio\JDK21\bin\jarsigner.exe`, verify with `jarsigner -verify -verbose -certs`, and save to `D:\GameStudio\AAB\BoltFactory-v2.2.0-release.aab`.
+2. **Android Studio (recommended):** Run `OPEN-ANDROID.bat` (or `npm run android:open`), confirm **Gradle JDK** is `D:\GameStudio\JDK21`, then select **Build > Generate Signed Bundle / APK... > Android App Bundle**, select or create your upload keystore inside `D:\GameStudio\Keystore\`, choose **release**, and save to `D:\GameStudio\AAB\BoltFactory-v2.3.0-release.aab`.
+3. **CLI alternative (`jarsigner`):** Build an unsigned bundle (`cd android && .\gradlew.bat bundleRelease`), sign a copy with `D:\GameStudio\JDK21\bin\jarsigner.exe`, verify with `jarsigner -verify -verbose -certs`, and save to `D:\GameStudio\AAB\BoltFactory-v2.3.0-release.aab`.
 4. **Backup:** Store encrypted offline backups of your `.jks`/`.p12` upload keystore and passwords. Never commit keystores, passwords, or `keystore.properties` to Git.
 
 ## 7. Physical Android Phone Testing
@@ -60,9 +60,9 @@ Once `npm install` and the first Gradle build have populated `node_modules\` and
 1. Enable **Developer options** and **USB debugging** on your Android device and connect via USB.
 2. Install the debug APK:
    ```powershell
-   & "D:\GameStudio\AndroidSDK\platform-tools\adb.exe" install -r "D:\GameStudio\APK\BoltFactory-v2.2.0-debug.apk"
+   & "D:\GameStudio\AndroidSDK\platform-tools\adb.exe" install -r "D:\GameStudio\APK\BoltFactory-v2.3.0-debug.apk"
    ```
-   Or copy `BoltFactory-v2.2.0-debug.apk` to the phone and install it manually (allow **Install unknown apps** if prompted).
+   Or copy `BoltFactory-v2.3.0-debug.apk` to the phone and install it manually (allow **Install unknown apps** if prompted).
 3. Test offline launch, touch extraction, back-button pause, guest profile persistence across force-stop, audio/vibration toggles, and test-mode AdMob behavior.
 
 ## 8. Troubleshooting Common Windows Errors

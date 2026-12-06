@@ -1,3 +1,15 @@
 node_modules/
-*.apk
+www/
 APK/
+*.apk
+android/.gradle/
+android/build/
+android/app/build/
+android/**/build/
+android/local.properties
+*.keystore
+*.jks
+keystore.properties
+.vscode/
+.DS_Store
+__pycache__/

@@ -69,7 +69,7 @@ applyPreferences();
 function applyI18nDOM() {
   for (const el of document.querySelectorAll('[data-i18n]')) {
     if (el.dataset.i18n === 'app_title' && el.tagName === 'H1' && i18n.getLanguage() === 'en') {
-      el.innerHTML = 'BOLT <span>FACTORY</span>';
+      el.innerHTML = 'RIVET &amp; <span>BOLT</span>';
     } else {
       el.textContent = i18n.t(el.dataset.i18n);
     }
@@ -173,10 +173,10 @@ function startBlitzTimer() {
 }
 
 async function shareOrderResult(scoreValue, starsCount, levelTitle) {
-  const text = `Bolt Factory: ${levelTitle} · Score ${fmt(scoreValue)} (${starsCount}/3 Stars)!`;
+  const text = `Rivet & Bolt: ${levelTitle} · Score ${fmt(scoreValue)} (${starsCount}/3 Stars)!`;
   try {
     if (navigator.share) {
-      await navigator.share({ title: 'Bolt Factory', text });
+      await navigator.share({ title: 'Rivet & Bolt', text });
       return true;
     }
   } catch {
@@ -1074,7 +1074,7 @@ function settings(fromPause = false) {
 function applyI18nDOM() {
   for (const el of document.querySelectorAll('[data-i18n]')) {
     if (el.dataset.i18n === 'app_title' && el.tagName === 'H1' && i18n.getLanguage() === 'en') {
-      el.innerHTML = 'BOLT <span>FACTORY</span>';
+      el.innerHTML = 'RIVET &amp; <span>BOLT</span>';
     } else {
       el.textContent = i18n.t(el.dataset.i18n);
     }
@@ -1148,7 +1148,7 @@ applyI18nDOM();
     openModal(
       'privacy',
       i18n.t('privacy_notice'),
-      'Bolt Factory stores your local guest profile, campaign progress, Workshop parts, custom puzzles, and settings on your device without login or a remote gameplay server. On Android, an app-scoped device key binds local saves (excluded from system backups), and Google Mobile Ads with UMP consent may process advertising identifiers, IP addresses, diagnostics, and ad interactions. Review regional choices via Ad privacy options or open the full Privacy Policy below.',
+      'Rivet & Bolt stores your local guest profile, campaign progress, Workshop parts, custom puzzles, and settings on your device without login or a remote gameplay server. On Android, an app-scoped device key binds local saves (excluded from system backups), and Google Mobile Ads with UMP consent may process advertising identifiers, IP addresses, diagnostics, and ad interactions. Review regional choices via Ad privacy options or open the full Privacy Policy below.',
       [
         { text: i18n.t('full_privacy_policy'), fn: () => { window.location.assign('./privacy.html'); } },
         { text: i18n.t('back_to_settings'), primary: true, fn: () => settings(fromPause) },
@@ -1630,7 +1630,7 @@ window.addEventListener('focus', syncMusic);
 window.addEventListener('pageshow', syncMusic);
 
 networkGate = createNetworkGate({
-  appName: 'Bolt Factory',
+  appName: 'Rivet & Bolt',
   canRestoreApp: () => !modal && !adBusy,
   isBusy: () => adBusy,
   onOffline() {
@@ -1864,7 +1864,7 @@ wireAndroid({
       home();
       return;
     }
-    openModal('exit', 'Exit Bolt Factory?', 'Your progress is saved.', [
+    openModal('exit', 'Exit Rivet & Bolt?', 'Your progress is saved.', [
       { text: 'Keep playing', primary: true, fn: closeModal },
       {
         text: 'Exit game',

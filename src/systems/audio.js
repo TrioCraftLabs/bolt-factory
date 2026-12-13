@@ -1,7 +1,28 @@
 let audio = null;
+let masterBus = null;
 
 // Reuse short mechanical noise textures rather than allocating a new sample on every removal.
 const textures = new Map();
+
+const getMasterBus = (a) => {
+  if (masterBus && masterBus.context === a) {
+    return masterBus;
+  }
+  if (typeof a.createDynamicsCompressor === 'function' && typeof a.createGain === 'function') {
+    const comp = a.createDynamicsCompressor();
+    comp.threshold.value = -14;
+    comp.knee.value = 6;
+    comp.ratio.value = 4;
+    comp.attack.value = 0.002;
+    comp.release.value = 0.09;
+    const g = a.createGain();
+    g.gain.value = 0.92;
+    comp.connect(g).connect(a.destination);
+    masterBus = comp;
+    return masterBus;
+  }
+  return a.destination;
+};
 
 function mechanicalTexture(a, kind) {
   if (textures.has(kind)) {
@@ -64,7 +85,11 @@ export function sound(profile, kind) {
       win: [523, 659, 784, 1047],
       fail: [260, 180],
     }[kind] || [360];
+      if (a) {
+        masterBus = null;
+      }
     const now = a.currentTime;
+    const dest = getMasterBus(a);
     for (let i = 0; i < notes.length; i++) {
       const t = now + i * (isExtract ? 0.075 : 0.065);
       const o = a.createOscillator();
@@ -72,11 +97,11 @@ export function sound(profile, kind) {
       o.type = isExtract || ['plate', 'contact'].includes(kind) ? 'triangle' : 'sine';
       o.frequency.setValueAtTime(notes[i], t);
       g.gain.setValueAtTime(0.001, t);
-      g.gain.exponentialRampToValueAtTime(isExtract ? 0.035 : 0.055, t + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
-      o.connect(g).connect(a.destination);
+      g.gain.exponentialRampToValueAtTime(isExtract ? 0.15 : 0.22, t + 0.007);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.11);
+      o.connect(g).connect(dest);
       o.start(t);
-      o.stop(t + 0.1);
+      o.stop(t + 0.115);
     }
     if (isExtract || ['plate', 'contact', 'box'].includes(kind)) {
       const src = a.createBufferSource();
@@ -92,8 +117,8 @@ export function sound(profile, kind) {
             ? 1100
             : 430;
       filter.Q.value = kind === 'contact' ? 2.2 : 1;
-      gain.gain.value = isExtract ? 0.07 : 0.045;
-      src.connect(filter).connect(gain).connect(a.destination);
+      gain.gain.value = isExtract ? 0.26 : 0.20;
+      src.connect(filter).connect(gain).connect(dest);
       src.start();
     }
   } catch {}

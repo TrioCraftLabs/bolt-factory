@@ -1,4 +1,4 @@
-# Bolt Factory — Precision Works | v2.3.0
+# Rivet & Bolt: Screw Sort — Precision Works | v2.3.0
 
 Modular HTML5 mechanical sorting puzzle with 100 validated campaign orders across five chapters, Standard/Blitz/Expert modes, daily and weekly factory orders, four handcrafted showcase puzzles, 12 Workshop machines, Custom Bench editor, and Capacitor Android integration (`@capacitor-community/admob`).
 

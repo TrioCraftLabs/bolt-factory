@@ -1,6 +1,6 @@
 {
   "appId": "com.boltfactory.game",
-  "appName": "Bolt Factory",
+  "appName": "Rivet & Bolt",
   "webDir": "www",
   "server": {
     "androidScheme": "https"

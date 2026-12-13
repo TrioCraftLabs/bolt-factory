@@ -31,7 +31,7 @@ export const CONFIG = Object.freeze({
     restitution: 0.30,
     railFriction: 0.78,
     fixedStep: 1 / 120,
-    musicVolume: 0.27,
+    musicVolume: 0.58,
     contactClearance: 0.7,
     contactStep: 0.012,
     contactPasses: 3,

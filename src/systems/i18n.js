@@ -6,7 +6,7 @@ export const SUPPORTED_LANGUAGES = Object.freeze([
 
 export const I18N_DICTS = Object.freeze({
   en: {
-    app_title: 'BOLT FACTORY',
+    app_title: 'RIVET & BOLT',
     mode_standard: 'STANDARD',
     mode_blitz: 'BLITZ 90s',
     mode_expert: 'EXPERT',
@@ -189,7 +189,7 @@ export const I18N_DICTS = Object.freeze({
     tap_exposed_note: 'Tap an exposed screw. Sort by color or symbol.',
   },
   gu: {
-    app_title: 'બોલ્ટ ફેક્ટરી',
+    app_title: 'રિવેટ એન્ડ બોલ્ટ',
     mode_standard: 'સ્ટાન્ડર્ડ',
     mode_blitz: 'બ્લિટ્ઝ 90s',
     mode_expert: 'એક્સપર્ટ',
@@ -372,7 +372,7 @@ export const I18N_DICTS = Object.freeze({
     tap_exposed_note: 'ખુલ્લા સ્ક્રૂ પર ટૅપ કરો. રંગ અથવા ચિહ્ન મુજબ ગોઠવો.',
   },
   hi: {
-    app_title: 'बोल्ट फैक्ट्री',
+    app_title: 'रिवेट एंड बोल्ट',
     mode_standard: 'स्टैंडर्ड',
     mode_blitz: 'ब्लिट्ज़ 90s',
     mode_expert: 'एक्सपर्ट',

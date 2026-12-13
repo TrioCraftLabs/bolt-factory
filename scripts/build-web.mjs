@@ -12,6 +12,7 @@ for (const entry of ['src', 'styles', 'assets', 'index.html', 'privacy.html']) {
     filter: (src) => {
       const normalized = src.replace(/\\/g, '/');
       if (normalized.includes('/assets/branding')) return false;
+      if (normalized.endsWith('play-store-icon-512.png')) return false;
       if (normalized.endsWith('.txt')) return false;
       return true;
     },
